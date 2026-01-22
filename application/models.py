@@ -19,6 +19,8 @@ class Student(db.Model):
         year = db.Column(db.Integer)
         resume = db.Column(db.String())
         is_active=db.Column(db.Boolean, default=True)
+        applications = db.relationship("Application", backref="student", lazy=True)  #we need to add relationships so that i can leter access student.applications(all applications of a student) and application.student(student who applied)
+        placements = db.relationship("Placement", backref="student", lazy=True)#student.placement(final placements of students) placement.student(student who got placed)
 
 class Company(db.Model):
       company_id = db.Column(db.Integer, primary_key = True)
@@ -30,6 +32,7 @@ class Company(db.Model):
       approval_status = db.Column(db.String(), nullable=False, default="pending")
       is_blacklisted = db.Column(db.Boolean, default=False)
       registered_on=db.Column(db.DateTime, default=datetime.utcnow)
+      drives = db.relationship("PlacementDrive", backref="company", lazy=True)   #company.drives(all drives posted by company) and drive.company(company who posted the drive)
 
 class PlacementDrive(db.Model):
       drive_id = db.Column(db.Integer, primary_key = True)
@@ -40,6 +43,8 @@ class PlacementDrive(db.Model):
       application_deadline = db.Column(db.Date, nullable= False)
       status = db.Column(db.String(), nullable=False, default="pending")
       created_on = db.Column(db.DateTime, default=datetime.utcnow)
+      applications = db.relationship("Application", backref="drive", lazy=True) #drive.applications(al applications for a drive) applications.drive(drive applied to)
+      placements = db.relationship("Placement", backref="drive", lazy=True) #drive.placements(students finally placed) placement.drive(drive through which placement happened)
 
 class Application(db.Model):
       application_id=db.Column(db.Integer, primary_key=True)
@@ -51,3 +56,12 @@ class Application(db.Model):
         db.UniqueConstraint('student_id', 'drive_id', name='unique_student_drive'),
     )
 
+class Placement(db.Model):
+      placement_id = db.Column(db.Integer, primary_key=True)
+      student_id = db.Column(db.Integer, db.ForeignKey("student.student_id"), nullable = False)
+      drive_id = db.Column(db.Integer, db.ForeignKey("placement_drive.drive_id"), nullable = False)
+      placed_on = db.Column(db.DateTime, default=datetime.utcnow)
+# why we need relationships
+# without relationships querieng the models is manual and time taking
+# for eg: Application.query.filter_by(student_id=student_id).all()
+# but now student.application will do 

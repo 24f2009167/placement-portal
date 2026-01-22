@@ -1,0 +1,140 @@
+from application.utilis import login_required
+from flask import Flask, render_template,redirect,request, session, flash
+from flask import current_app as app #it refers to the app object created
+from .models import * # both resides in same folder
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email")
+        password = request.form.get("password")
+        role = request.form.get("role")
+
+        if not role:  #if the role is not selected
+            flash("Please select a role")
+            return redirect("/login")
+        
+        user = None  #when the role is not selected
+
+        if role == "student":#if the role selected is student
+            user = Student.query.filter_by(email=email).first() 
+
+            if not user:
+                flash("Student not found")
+                return redirect("/login")
+            if not user.is_active:
+                flash("Student account is deactivated")
+                return redirect("/login")
+            
+        elif role == "company": #if the role selected is company
+            user = Company.query.filter_by(email=email).first()
+            if not user:
+                flash("Company not found")
+                return redirect("/login")
+            if user.approval_status != "approved":
+                flash("Company not approved yet")
+                return redirect("/login")
+            if user.is_blacklisted == True:
+                flash("Company is blacklisted")
+                return redirect("/login")
+        
+        elif role == "admin": #if the role selected is admin
+            user = Admin.query.filter_by(email=email).first()
+            if not user:
+                flash("Admin not found")
+                return redirect("/login")
+            
+        else:
+            flash("Invalid role")
+            return redirect("/login")
+        
+        if user.password != password:
+            flash("Incorrect password")
+            return redirect("/login")
+    
+        if role == "student":
+            session["user_id"] = user.student_id
+        elif role == "company":
+            session["user_id"] = user.company_id
+        else:
+            session["user_id"]=user.admin_id
+        session["role"] = role
+
+        if role == "student":
+            return redirect("/student/dashboard")
+        elif role == "company":
+            return redirect("/company/dashboard")
+        else:
+            return redirect("/admin/dashboard")            
+        
+    return render_template("login.html")        
+
+@app.route("/logout")
+@login_required()
+def logout():
+    session.clear()
+    return redirect("/login")
+
+@app.route("/register/student", methods=["GET", "POST"])
+def student_register():
+    if request.method== "POST":
+        name=request.form.get("name")
+        email=request.form.get("email")
+        password=request.form.get("password")
+        phone=request.form.get("phone")
+        branch=request.form.get("branch")
+        year=request.form.get("year")
+        cgpa=request.form.get("cgpa")
+
+        if not name or not email or not password or not phone or not branch or not year or not cgpa:
+            flash("All fields are mandatory")
+            return redirect("/register/student")
+        
+        student_exist = Student.query.filter_by(email=email).first()
+        if student_exist:
+            flash("Student already registered")
+            return redirect("/register/student")
+        
+        student = Student(name=name, email=email, password=password, phone=phone, branch=branch, year=int(year), cgpa=float(cgpa), is_active=True)
+        db.session.add(student)
+        db.session.commit()
+
+        flash("Registration completed please login")
+        return redirect("/login")
+    return render_template("student_register.html")
+
+@app.route("/register/company", methods=["GET", "POST"])
+def company_register():
+    if request.method== "POST":
+        company_name=request.form.get("company_name")
+        email=request.form.get("email")
+        password=request.form.get("password")
+        hr_name = request.form.get("hr_name")
+        website = request.form.get("website")
+
+
+        if not company_name or not email or not password or not hr_name or not website:
+            flash("All fields are mandatory")
+            return redirect("/register/company")
+        
+        company_exist = Company.query.filter_by(email=email).first()
+        if company_exist:
+            flash("Company already registered")
+            return redirect("/register/company")
+        
+        company = Company(company_name=company_name, email=email, password=password, website = website, hr_name=hr_name, approval_status = "Pending")
+        db.session.add(company)
+        db.session.commit()
+
+        flash("Registration completed please login once approved")
+        return redirect("/login")
+    return render_template("company_register.html")
+
+        
+        
+        
+
+        
+        
+    
+

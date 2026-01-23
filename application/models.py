@@ -61,6 +61,9 @@ class Placement(db.Model):
       student_id = db.Column(db.Integer, db.ForeignKey("student.student_id"), nullable = False)
       drive_id = db.Column(db.Integer, db.ForeignKey("placement_drive.drive_id"), nullable = False)
       placed_on = db.Column(db.DateTime, default=datetime.utcnow)
+      __table_args__=(
+            db.UniqueConstraint("student_id", 'drive_id', name='unique_placement'),
+      )
 # why we need relationships
 # without relationships querieng the models is manual and time taking
 # for eg: Application.query.filter_by(student_id=student_id).all()

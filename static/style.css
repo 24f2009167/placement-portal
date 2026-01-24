@@ -1,62 +1,56 @@
-*{
-  margin:0px;
-}
+*{ 
+    margin:0px; 
+} 
 #main{
-  /* border: 2px solid black; */
-  margin-top: 0px;
+    border: 2px solid black;
+    position: relative;
+    min-height: 100vh;
+    background-image: url("/static/image(1).png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+      
+    
 }
-/* #canvas{
-  height:800px;
-  margin:auto;
-  width: 70%;
-  margin: 0px auto;
-  background: rgba(255, 255, 255, 0.75), transparent;
-  border: none;
+#form-body {
+    width: 300px;
+    height: 400px;
+    margin: auto;
+    margin-top: 135px;
+    padding: 16px; 
+    border-radius: 16px;
+    border: none;
 
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.12),
-    0 8px 16px rgba(0, 0, 0, 0.08);
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.12),
+        0 2px 6px rgba(0, 0, 0, 0.984);
 
-  backdrop-filter: blur(10px);
-} */
-#canvas {
-  /* Keep your size & position */
-  width: 70%;
-  height:800px;
-  margin: 0px auto;
-
-  /* Card look */
-  background: rgba(238, 229, 217, 0.95);
-  border-radius: 18px;
-  border: none;
-
-  /*  STRONG LIFT EFFECT */
-  box-shadow:
-    0 30px 60px rgba(0, 0, 0, 0.18),
-    0 10px 20px rgba(0, 0, 0, 0.12);
-
-  /* Smooth animation */
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-#form-body{
-  border: 1px solid grey;
-  width:300px;
-  height:400px;
-  margin: auto;
-  margin-top: 200px;
-  border-radius: 5px;
-  padding: 10px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    background: linear-gradient(
+        rgba(135, 168, 230, 0.85),
+        rgba(231, 188, 166, 0.85)
+    ) ;
 }
 .headings{
-  margin:10px;
-  padding: 4px;
-  margin-top: 10px;
+    margin: 10px; 
+    margin-top: 10px;
+    padding: 2px; 
+} 
+    
+.portal-title { 
+    font-family: 'Roboto', sans-serif; 
 }
-body {
-            background-image: url("/static/download (13).jpg");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            margin: 0;
-            padding: 0;
+.navbar {
+    background: linear-gradient(
+        rgba(69, 137, 192, 0.85),
+        rgba(239, 229, 219, 0.85)
+    ) ;
+
+    border-radius: 999px;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.806);
+
+    padding: 12px 24px;
+
 }
+
+

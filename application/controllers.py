@@ -2,6 +2,8 @@ from application.utilis import login_required
 from flask import Flask, render_template,redirect,request, session, flash
 from flask import current_app as app #it refers to the app object created
 from .models import * # both resides in same folder
+from application.database import db
+from werkzeug.security import generate_password_hash, check_password_hash
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -31,7 +33,7 @@ def login():
             if not user:
                 flash("Company not found")
                 return redirect("/login")
-            if user.approval_status != "approved":
+            if user.approval_status == "Pending":
                 flash("Company not approved yet")
                 return redirect("/login")
             if user.is_blacklisted == True:
@@ -48,9 +50,13 @@ def login():
             flash("Invalid role")
             return redirect("/login")
         
-        if user.password != password:
+        # if user.password != password:
+        #     flash("Incorrect password")
+        #     return redirect("/login")
+        # adding hashed passwords for the sake of security
+        if not check_password_hash(user.password, password):
             flash("Incorrect password")
-            return redirect("/login")
+            return redirect("/login")  
     
         if role == "student":
             session["user_id"] = user.student_id
@@ -95,13 +101,13 @@ def student_register():
             flash("Student already registered")
             return redirect("/register/student")
         
-        student = Student(name=name, email=email, password=password, phone=phone, branch=branch, year=int(year), cgpa=float(cgpa), is_active=True)
+        student = Student(name=name, email=email,  password=generate_password_hash(password), phone=phone, branch=branch, year=int(year), cgpa=float(cgpa), is_active=True)
         db.session.add(student)
         db.session.commit()
 
         flash("Registration completed please login")
         return redirect("/login")
-    return render_template("student_register.html")
+    return render_template("register_student.html")
 
 @app.route("/register/company", methods=["GET", "POST"])
 def company_register():
@@ -122,13 +128,33 @@ def company_register():
             flash("Company already registered")
             return redirect("/register/company")
         
-        company = Company(company_name=company_name, email=email, password=password, website = website, hr_name=hr_name, approval_status = "Pending")
+        company = Company(company_name=company_name, email=email,  password=generate_password_hash(password), website = website, hr_name=hr_name, approval_status = "Pending")
         db.session.add(company)
         db.session.commit()
+ 
 
         flash("Registration completed please login once approved")
         return redirect("/login")
-    return render_template("company_register.html")
+    return render_template("register_company.html")
+
+@app.route("/company/dashboard")
+@login_required(role="company")
+def company_dashboard():
+    company_id = session.get("user_id")
+    company = Company.query.filter_by(company_id=company_id).first()
+    drives = PlacementDrive.query.filter_by(company_id=company_id).all()
+    return render_template("comapany_dash.html")
+
+@app.route("/student/dashboard")
+@login_required(role="student")
+def student_dash():
+    return render_template("student_dash.html")
+
+@app.route("/admin/dashboard")
+@login_required(role='admin')
+def admin_dash():
+    return render_template("admin_dash.html")
+    
 
         
         

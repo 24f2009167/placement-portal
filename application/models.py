@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from application.database import db 
 
 
@@ -42,7 +42,7 @@ class PlacementDrive(db.Model):
       eligibility_criteria =  db.Column(db.String(), nullable = False)
       application_deadline = db.Column(db.Date, nullable= False)
       status = db.Column(db.String(), nullable=False, default="pending")
-      created_on = db.Column(db.DateTime, default=datetime.utcnow)
+      created_on = db.Column(db.DateTime, default=datetime.now(timezone.utc))
       applications = db.relationship("Application", backref="drive", lazy=True) #drive.applications(al applications for a drive) applications.drive(drive applied to)
       placements = db.relationship("Placement", backref="drive", lazy=True) #drive.placements(students finally placed) placement.drive(drive through which placement happened)
 
@@ -50,7 +50,7 @@ class Application(db.Model):
       application_id=db.Column(db.Integer, primary_key=True)
       student_id = db.Column(db.Integer, db.ForeignKey("student.student_id"), nullable = False)
       drive_id=db.Column(db.Integer, db.ForeignKey("placement_drive.drive_id"), nullable=False)          #By default, SQLAlchemy creates table names like this:  Company to company,  Student to student, PlacementDrive to placement_drive
-      applied_on=db.Column(db.DateTime, default=datetime.utcnow)
+      applied_on=db.Column(db.DateTime, default=datetime.now(timezone.utc))
       status=db.Column(db.String(), nullable=False, default="Applied")      
       __table_args__ = (
         db.UniqueConstraint('student_id', 'drive_id', name='unique_student_drive'),
@@ -60,7 +60,7 @@ class Placement(db.Model):
       placement_id = db.Column(db.Integer, primary_key=True)
       student_id = db.Column(db.Integer, db.ForeignKey("student.student_id"), nullable = False)
       drive_id = db.Column(db.Integer, db.ForeignKey("placement_drive.drive_id"), nullable = False)
-      placed_on = db.Column(db.DateTime, default=datetime.utcnow)
+      placed_on = db.Column(db.DateTime, default=datetime.now(timezone.utc))
       __table_args__=(
             db.UniqueConstraint("student_id", 'drive_id', name='unique_placement'),
       )

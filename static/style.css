@@ -2,35 +2,38 @@
     margin:0px; 
 } 
 #main{
-    border: 2px solid black;
-    position: relative;
+    margin-top: 0px;
     min-height: 100vh;
-    background-image: url("/static/image(1).png");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-      
+    width: 100%;
+    padding-top: 1.5rem;
+    background: linear-gradient(
+        448deg,
+        rgba(5, 5, 54, 8.85),
+        rgba(255, 255, 255, 0.9),
+        rgb(4, 4, 46) 
+    );  
     
 }
 #form-body {
-    width: 300px;
-    height: 400px;
-    margin: auto;
-    margin-top: 135px;
-    padding: 16px; 
+    width: 400px;
+    min-height: 500px;
+
+    padding: 28px 26px;
     border-radius: 16px;
-    border: none;
+
+    margin: 0;
+
+    background: linear-gradient(
+      rgba(15, 33, 66, 0.85),
+      rgba(231, 188, 166, 0.85)
+  );
 
     box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.12),
-        0 2px 6px rgba(0, 0, 0, 0.984);
-
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-    background: linear-gradient(
-        rgba(135, 168, 230, 0.85),
-        rgba(231, 188, 166, 0.85)
-    ) ;
+      0 8px 20px rgba(0, 0, 0, 0.12),
+      0 2px 6px rgba(0, 0, 0, 0.98);
+    transform: translateX(-120px);  
 }
+
 .headings{
     margin: 10px; 
     margin-top: 10px;
@@ -40,9 +43,11 @@
 .portal-title { 
     font-family: 'Roboto', sans-serif; 
 }
+
+
 .navbar {
     background: linear-gradient(
-        rgba(69, 137, 192, 0.85),
+        rgba(37, 42, 97, 0.85),
         rgba(239, 229, 219, 0.85)
     ) ;
 
@@ -51,6 +56,22 @@
 
     padding: 12px 24px;
 
+}
+
+@media (max-width: 992px) {
+  .content-wrapper {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .left-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  #form-body {
+    margin-top: 40px;
+  }
 }
 
 

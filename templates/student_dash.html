@@ -3,9 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Student Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-    <h1>student_dash</h1>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light px-4">
+        <a class="navbar-brand fw-bold">Placement Portal</a>
+
+        <div class="ms-auto">
+            <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+    </nav>
+    <div class="container mt-4">
+        <div class="mb-4">
+            <h2>Welcome, {{student.name}}</h2>
+            <p class="text-muted">Here are the latest placement opportunities and your application status.</p>
+        </div>
+
+        <div class="card mb-5">
+            <div class="card-header fw-bold">
+                Available Placement Drives
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Title</th>
+                            <th>Eligibility</th>
+                            <th>Deadline</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if drives%}
+                        {% for drive in drives %}
+                        <tr>
+                            <td>{{ drive.company.company_name }}</td>
+                            <td> {{ drive.job_title }} </td>
+                            <td> {{ drive.eligibility_criteria }} </td>
+                            <td> {{ drive.application_deadline }} </td>
+                            <td>
+                                {% if drive.drive_id in applied_drive_ids %}
+                                   <span class="badge bg-secondary">Applied</span>
+                                {% else %}
+                                  <form action="/apply/{{ drive.drive_id }}" method = "post">
+                                <button class="btn btn-primary btn-sm">Apply</button>
+                                  </form> 
+                                {% endif %}    
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">
+                                No placement drives available right now.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class ="card">
+            <div class="card-header fw-bold">
+                My Applications
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Title</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if applied_drive_ids %}
+                          {% for drive in drives %}
+                            {% if drive.drive_id in applied_drive_ids %}
+                        <tr>
+                            <td>{{ drive.company.company_name }}</td>
+                            <td> {{drive.job_title}} </td>
+                            <td> <span class="badge bg-warning text-dark">Applied</span> </td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">
+                            You have not applied to any drives yet.
+                        </td>
+                    </tr> 
+                {% endif %}           
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

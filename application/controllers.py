@@ -33,7 +33,7 @@ def login():
             if not user:
                 flash("Company not found")
                 return redirect("/login")
-            if user.approval_status == "Pending":
+            if user.approval_status == "pending":
                 flash("Company not approved yet")
                 return redirect("/login")
             if user.is_blacklisted == True:
@@ -128,7 +128,7 @@ def company_register():
             flash("Company already registered")
             return redirect("/register/company")
         
-        company = Company(company_name=company_name, email=email,  password=generate_password_hash(password), website = website, hr_name=hr_name, approval_status = "Pending")
+        company = Company(company_name=company_name, email=email,  password=generate_password_hash(password), website = website, hr_name=hr_name, approval_status = "pending")
         db.session.add(company)
         db.session.commit()
  
@@ -143,18 +143,73 @@ def company_dashboard():
     company_id = session.get("user_id")
     company = Company.query.filter_by(company_id=company_id).first()
     drives = PlacementDrive.query.filter_by(company_id=company_id).all()
-    return render_template("comapany_dash.html")
+    applications = (Application.query.join(PlacementDrive).filter(PlacementDrive.company == company_id).all())
+    return render_template("company_dash.html", company=company, drives=drives, applications = applications)
 
 @app.route("/student/dashboard")
 @login_required(role="student")
-def student_dash():
-    return render_template("student_dash.html")
+def student_dashboard():
+    student_id = session.get("user_id")
+    student = Student.query.get(student_id)
+    approved_drives = PlacementDrive.query.filter_by(status="approved").all()
+    applications = Application.query.filter_by(student_id=student_id).all()
+    applied_drive_ids = [
+        application.drive_id
+        for application in Application.query.filter_by(student_id=student_id).all()
+    ]
+    return render_template("student_dash.html", drives=approved_drives, applied_drive_ids=applied_drive_ids, applications = applications, student = student)
 
 @app.route("/admin/dashboard")
 @login_required(role='admin')
 def admin_dash():
-    return render_template("admin_dash.html")
-    
+    total_students = Student.query.count()
+    total_companies = Company.query.count()
+    total_drives = PlacementDrive.query.count()
+    total_applications = Application.query.count()
+    pending_companies= Company.query.filter_by(approval_status = "Pending").all()
+    pending_drives = PlacementDrive.query.filter_by(status="pending").all()
+    return render_template("admin_dash.html", pending_companies=pending_companies, total_students=total_students, total_companies=total_companies, total_drives=total_drives, total_applications=total_applications, pending_drives=pending_drives)
+
+#routes so that admin can approve or reject company
+@app.route("/admin/company_approve/<int:company_id>")
+@login_required(role = "admin")
+def approve_company(company_id):
+    company = Company.query.get(company_id)
+    company.approval_status = "Approved"
+    db.session.commit()
+    flash("Company approved successfully")
+    return redirect("/admin/dashboard")
+
+@app.route("/admin/reject_company/<int:company_id>")
+@login_required(role="admin")
+def reject_company(company_id):
+    company = Company.query.get(company_id)
+    company.approval_status = "Rejected"
+    db.session.commit()
+    flash("Company rejected")
+    return redirect("/admin/dashboard")
+
+#routes so that admin can approve or reject placement drive
+@app.route("/admin/reject_drive/<int:drive_id>")
+@login_required(role="admin")
+def reject_drive(drive_id):
+    drive = PlacementDrive.query.get(drive_id)
+    drive.status = "rejected"
+    db.session.commit()
+    flash("Placement drive rejected")
+    return redirect("/admin/dashboard")
+
+@app.route("/admin/approve_drive/<int:drive_id>")
+@login_required(role="admin")
+def approve_drive(drive_id):
+    drive = PlacementDrive.query.get(drive_id)
+    drive.status = "approved"
+    db.session.commit()
+    flash("Placement drive approved")
+    return redirect("/admin/dashboard")
+
+
+
 
         
         

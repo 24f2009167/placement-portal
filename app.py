@@ -1,5 +1,6 @@
 from flask  import Flask
 from application.database import db #step 3
+from werkzeug.security import generate_password_hash
 app = None
 
 def create_app():
@@ -23,7 +24,7 @@ if __name__ == '__main__': #run this app only when invoked.
     db.create_all()
     Manager=Admin.query.first()
     if Manager is None:
-      Manager=Admin(username="Manager1",email="manager@user.com",password="1234")
+      Manager=Admin(username="Manager1",email="manager@user.com",  password=generate_password_hash("1234"))
       db.session.add(Manager)
       db.session.commit()
   app.run()

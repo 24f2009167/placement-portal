@@ -7,6 +7,129 @@
    <link rel="stylesheet" href="/static/style.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+.input-group-custom {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.input-group-custom input {
+  width: 100%;
+  padding: 14px 16px 14px 46px;
+  border-radius: 14px;
+  border: none;
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 15px;
+
+  transition: all 0.3s ease;
+}
+
+.input-group-custom input::placeholder {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.input-group-custom input:focus {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.input-icon {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  font-size: 16px;
+}
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+
+  background: #ffffff;
+  color: #f18989;
+  font-weight: bold;
+  letter-spacing: 1px;
+
+}
+
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+.input-group-custom select {
+  width: 100%;
+  padding: 14px 16px 14px 46px;
+  border-radius: 14px;
+  border: none;
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 15px;
+
+  appearance: none;
+  cursor: pointer;
+}
+
+.input-group-custom select:focus {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+
+.input-group-custom select option {
+  color: #040303;
+}
+.left-content {
+ width: 42%;
+ background: rgba(0, 0, 0, 0.15);
+ text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+ padding: 40px;
+ border-radius: 16px;
+ backdrop-filter: blur(2px);
+ margin: 0;
+
+}
+
+.left-content h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #ffffff;
+}
+
+.left-content p {
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+  opacity: 0.9;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 70px
+
+}
+
+.left-content ul {
+  list-style: none;
+  padding: 0;
+  color: #ffffff;
+}
+
+.left-content li {
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+.content-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: calc(100vh - 120px);
+  padding: 0px 60px;
+  gap: 60px;
+}
+  </style>
 </head>
 <body>
   {% with messages = get_flashed_messages() %}
@@ -22,7 +145,7 @@
     {% endif %}
   {% endwith %}    
   <div id="main">
-        <nav class="navbar navbar-expand-lg navbar-light bg-light mx-4 mt-4 rounded-pill shadow-sm">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light mx-4 rounded-pill shadow-sm">
             <div class="container">
               
 
@@ -45,32 +168,49 @@
 
             </div>
           </nav>
+
+    <div class="content-wrapper">     
+      <div class="left-content">
+        <h1>One Portal.<br>Endless Opportunities.</h1>
+
+        <p>
+            Manage campus placements seamlessly — connecting
+            students with companies in one unified platform.
+        </p>
+
+        <ul>
+          <li>✔ Students - Apply to verified placement drives</li>
+          <li>✔ Companies - Discover and hire top talent</li>
+        </ul>
+      </div>
       <div id="form-body">
-        <h2 class="text-center">Login</h2>
+        <h1 class="text-center fw-bold" style="color: rgb(255, 255, 255);">Welcome Back!</h1>
+        <h5 class="text-center" style="color: rgb(255, 255, 255);">Login to continue</h5>
         <form action="/login" method="post">
-        <div class="mb-3">
-            <label for="name" class="form-label">Email</label>
-            <input type="text" class="form-control"  name="email">
+        <div class="input-group-custom">
+          <span class="input-icon">👤</span>
+            <input type="text" name="email" placeholder="Email" required>
           </div>
-          <div class="mb-3">
-            <label for="name" class="form-label">Password</label>
-            <input type="password" class="form-control"  name="password">
+          <div class="input-group-custom">
+            <span class="input-icon">🔒</span>
+            <input type="password" name="password" placeholder="Password" required>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Login as</label>
-            <select class="form-select" name="role" required>
-              <option value="">-- Select Role --</option>
+          <div class="input-group-custom">
+            <span class="input-icon">⬇️</span>
+            <select name="role" required>
+              <option value="" selected>Login as</option>
               <option value="student">Student</option>
               <option value="company">Company</option>
               <option value="admin">Admin</option>
             </select>
           </div>
           <div class="text-center">
-            <input type="submit" class="btn btn-outline-primary" value="Login"><br>
+            <button class="login-btn">LOGIN</button>
           </div>
         </form>
       </div>
   </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

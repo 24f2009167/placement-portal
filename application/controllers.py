@@ -143,7 +143,7 @@ def company_dashboard():
     company_id = session.get("user_id")
     company = Company.query.filter_by(company_id=company_id).first()
     drives = PlacementDrive.query.filter_by(company_id=company_id).all()
-    applications = (Application.query.join(PlacementDrive).filter(PlacementDrive.company == company_id).all())
+    applications = (Application.query.join(PlacementDrive).filter(PlacementDrive.company_id == company_id).all())
     return render_template("company_dash.html", company=company, drives=drives, applications = applications)
 
 @app.route("/student/dashboard")
@@ -153,10 +153,7 @@ def student_dashboard():
     student = Student.query.get(student_id)
     approved_drives = PlacementDrive.query.filter_by(status="approved").all()
     applications = Application.query.filter_by(student_id=student_id).all()
-    applied_drive_ids = [
-        application.drive_id
-        for application in Application.query.filter_by(student_id=student_id).all()
-    ]
+    applied_drive_ids = [app.drive_id for app in applications]
     return render_template("student_dash.html", drives=approved_drives, applied_drive_ids=applied_drive_ids, applications = applications, student = student)
 
 @app.route("/admin/dashboard")
@@ -166,31 +163,31 @@ def admin_dash():
     total_companies = Company.query.count()
     total_drives = PlacementDrive.query.count()
     total_applications = Application.query.count()
-    pending_companies= Company.query.filter_by(approval_status = "Pending").all()
+    pending_companies= Company.query.filter_by(approval_status = "pending").all()
     pending_drives = PlacementDrive.query.filter_by(status="pending").all()
     return render_template("admin_dash.html", pending_companies=pending_companies, total_students=total_students, total_companies=total_companies, total_drives=total_drives, total_applications=total_applications, pending_drives=pending_drives)
 
 #routes so that admin can approve or reject company
-@app.route("/admin/company_approve/<int:company_id>")
+@app.route("/admin/company/approve/<int:company_id>")
 @login_required(role = "admin")
 def approve_company(company_id):
     company = Company.query.get(company_id)
-    company.approval_status = "Approved"
+    company.approval_status = "approved"
     db.session.commit()
     flash("Company approved successfully")
     return redirect("/admin/dashboard")
 
-@app.route("/admin/reject_company/<int:company_id>")
+@app.route("/admin/reject/company/<int:company_id>")
 @login_required(role="admin")
 def reject_company(company_id):
     company = Company.query.get(company_id)
-    company.approval_status = "Rejected"
+    company.approval_status = "rejected"
     db.session.commit()
     flash("Company rejected")
     return redirect("/admin/dashboard")
 
 #routes so that admin can approve or reject placement drive
-@app.route("/admin/reject_drive/<int:drive_id>")
+@app.route("/admin/reject/drive/<int:drive_id>")
 @login_required(role="admin")
 def reject_drive(drive_id):
     drive = PlacementDrive.query.get(drive_id)
@@ -199,7 +196,7 @@ def reject_drive(drive_id):
     flash("Placement drive rejected")
     return redirect("/admin/dashboard")
 
-@app.route("/admin/approve_drive/<int:drive_id>")
+@app.route("/admin/approve/drive/<int:drive_id>")
 @login_required(role="admin")
 def approve_drive(drive_id):
     drive = PlacementDrive.query.get(drive_id)
@@ -207,6 +204,78 @@ def approve_drive(drive_id):
     db.session.commit()
     flash("Placement drive approved")
     return redirect("/admin/dashboard")
+
+@app.route("/apply/<int:drive_id>", methods=["POST"])
+@login_required(role="student")
+def apply_drive(drive_id):
+    student_id = session.get("user_id")
+    existing_application = Application.query.filter_by(student_id = student_id, drive_id=drive_id).first() #checks if the student had alredy applied
+    if existing_application:
+        flash("you have already applied for this drive")
+        return redirect("/student/dashboard")
+    else:
+       application = Application(student_id=student_id, drive_id=drive_id).first()
+    db.session.add(application)
+    db.session.commit()
+    flash("Application submitted successfully")
+    return redirect("/student/dashboard")
+
+@app.route("/company/create_drive", methods=["GET", "POST"])
+@login_required(role="company")
+def create_drive():
+    company_id = session.get("user_id")
+
+    company = Company.query.get(company_id)
+
+     
+    if company.approval_status != "approved":
+        flash("Your company is not approved to create placement drives yet.")
+        return redirect("/company/dashboard")                                                          #only approved companies can create drives
+
+    if request.method == "POST":
+        job_title = request.form.get("job_title")
+        job_description = request.form.get("job_description")
+        eligibility_criteria = request.form.get("eligibility_criteria")
+        application_deadline = request.form.get("application_deadline")
+
+        if not job_title or not job_description or not eligibility_criteria or not application_deadline:
+            flash("All fields are mandatory")
+            return redirect("/company/create_drive")
+
+        drive = PlacementDrive(
+            company_id=company_id,
+            job_title=job_title,
+            job_description=job_description,
+            eligibility_criteria=eligibility_criteria,
+            application_deadline=application_deadline,
+            status="pending"
+        )
+
+        db.session.add(drive)
+        db.session.commit()
+
+        flash("Placement drive created and sent for admin approval")
+        return redirect("/company/dashboard")
+
+    return render_template("create_drive.html")
+
+@app.route("/company/application/<int:app_id>/shortlist")
+@login_required(role="company")
+def approve_application(app_id):
+    application = Application.query.get(app_id)
+    application.status ="Shortlisted"
+    db.session.commit()
+    flash("Student shortlisted")
+    return redirect("?company/dashboard")
+
+@app.route("/company/application/<int:app_id>/reject")
+@login_required(role="comapny")
+def reject_application(app_id):
+    application = Application.query.get(app_id)
+    application.status = "Rejected"
+    db.session.commit()
+    flash("Application rejected")
+    return redirect("/comany/dashboard")
 
 
 

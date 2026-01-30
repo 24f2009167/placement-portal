@@ -9,7 +9,6 @@
     background: linear-gradient(
         448deg,
         rgba(5, 5, 54, 8.85),
-        rgba(255, 255, 255, 0.9),
         rgb(4, 4, 46) 
     );  
     
@@ -24,8 +23,8 @@
     margin: 0;
 
     background: linear-gradient(
-      rgba(15, 33, 66, 0.85),
-      rgba(231, 188, 166, 0.85)
+      rgb(17, 33, 60),
+      rgb(231, 188, 166)
   );
 
     box-shadow:

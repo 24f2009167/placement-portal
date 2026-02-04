@@ -1,8 +1,9 @@
-from application.utilis import login_required
+from application.utils import login_required
 from flask import Flask, render_template,redirect,request, session, flash
 from flask import current_app as app #it refers to the app object created
 from .models import * # both resides in same folder
 from application.database import db
+from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
 @app.route("/login", methods=["GET", "POST"])
@@ -237,6 +238,8 @@ def create_drive():
         job_description = request.form.get("job_description")
         eligibility_criteria = request.form.get("eligibility_criteria")
         application_deadline = request.form.get("application_deadline")
+        application_deadline = datetime.strptime(application_deadline, "%Y-%m-%d").date()
+        salary = request.form.get("salary")
 
         if not job_title or not job_description or not eligibility_criteria or not application_deadline:
             flash("All fields are mandatory")
@@ -248,6 +251,7 @@ def create_drive():
             job_description=job_description,
             eligibility_criteria=eligibility_criteria,
             application_deadline=application_deadline,
+            salary = salary,
             status="pending"
         )
 
@@ -276,6 +280,24 @@ def reject_application(app_id):
     db.session.commit()
     flash("Application rejected")
     return redirect("/comany/dashboard")
+
+@app.route("/admin/company/<int:company_id>")
+@login_required(role="admin")
+def view_company(company_id):
+    company = Company.query.get(company_id)
+    if not company:
+        flash("Company not found")
+        return redirect("/admin/dashboard")
+    
+    return render_template("company_details.html", company = company)
+
+@app.route("/drive/details/<int:drive_id>")
+@login_required(role="admin")
+def view_drive(drive_id):
+    drive = PlacementDrive.query.get(drive_id)
+    return render_template("drive_details.html", drive = drive)
+
+
 
 
 

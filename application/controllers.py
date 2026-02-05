@@ -288,8 +288,9 @@ def view_company(company_id):
     if not company:
         flash("Company not found")
         return redirect("/admin/dashboard")
+    next_url = request.args.get("next")
     
-    return render_template("company_details.html", company = company)
+    return render_template("company_details.html", company = company, next_url=next_url)
 
 @app.route("/drive/details/<int:drive_id>")
 @login_required(role="admin")
@@ -298,8 +299,60 @@ def view_drive(drive_id):
     return render_template("drive_details.html", drive = drive)
 
 
+# @app.route("/all/companies")
+# @login_required(role="admin")
+# def all_companies():
+#     status = request.args.get("status", "approved")
+
+#     if status == "approved":
+#         companies = Company.query.filter(Company.approval_status == "approved", Company.is_blacklisted == False).all()
+#     elif status == "rejected":
+#         companies = Company.query.filter(Company.approval_status == "rejected").all()
+#     elif status == "blacklisted":
+#         companies = Company.query.filter(Company.is_blacklisted == True).all()
+#     else:
+#         companies = []
+
+#     return render_template("all_companies.html", companies=companies, status=status)                
 
 
+@app.route("/all/companies")
+@login_required(role="admin")
+def all_companies():
+    status = request.args.get("status", "approved")
+    search = request.args.get("search")
+
+    query = Company.query   # ← start ONE query
+
+    # status filter
+    if status == "approved":
+        query = query.filter(
+            Company.approval_status == "approved",
+            Company.is_blacklisted == False
+        )
+    elif status == "rejected":
+        query = query.filter(Company.approval_status == "rejected")
+    elif status == "blacklisted":
+        query = query.filter(Company.is_blacklisted == True)
+    elif status == "pending":
+        query = query.filter(Company.approval_status == "pending")    
+    else:
+        query = query.filter(False)
+
+    # search filter (THIS is the only thing you wanted to add)
+    if search:
+        query = query.filter(
+            Company.company_name.ilike(f"%{search}%")
+        )
+
+    companies = query.all()   # ← execute ONCE
+
+    return render_template(
+        "all_companies.html",
+        companies=companies,
+        status=status,
+        search=search
+    )
 
 
         

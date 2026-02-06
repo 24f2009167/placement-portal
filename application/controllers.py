@@ -313,8 +313,7 @@ def view_drive(drive_id):
 #     else:
 #         companies = []
 
-#     return render_template("all_companies.html", companies=companies, status=status)                
-
+#     return render_template("all_companies.html", companies=companies, status=status)               
 
 @app.route("/all/companies")
 @login_required(role="admin")
@@ -350,6 +349,54 @@ def all_companies():
     return render_template(
         "all_companies.html",
         companies=companies,
+        status=status,
+        search=search
+    )
+
+
+@app.route("/admin/drive/<int:drive_id>")
+@login_required(role="admin")
+def view_all_drive(drive_id):
+    drive = PlacementDrive.query.get(drive_id)
+    if not drive:
+        flash("Drive not found")
+        return redirect("/admin/dashboard")
+    next_url = request.args.get("next")
+    
+    return render_template("drive_details.html", drive= drive, next_url=next_url) 
+
+
+@app.route("/all/drives")
+@login_required(role="admin")
+def all_drive():
+    status = request.args.get("status", "approved")
+    search = request.args.get("search")
+
+    query = PlacementDrive.query  # ← start ONE query
+
+    # status filter
+    if status == "approved":
+        query = query.filter(
+           PlacementDrive.status == "approved"
+        )
+    elif status == "rejected":
+        query = query.filter(PlacementDrive.status == "rejected")
+    elif status == "pending":
+        query = query.filter(PlacementDrive.status == "pending")    
+    else:
+        query = query.filter(False)
+
+    # search filter (THIS is the only thing you wanted to add)
+    if search:
+        query = query.filter(
+            PlacementDrive.job_title.ilike(f"%{search}%")
+        )
+
+    drives = query.all()   # ← execute ONCE
+
+    return render_template(
+        "all_drives.html",
+        drives=drives,
         status=status,
         search=search
     )

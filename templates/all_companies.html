@@ -95,13 +95,13 @@
 
       <div class="list-group-item d-flex justify-content-between align-items-center">
 
-        <!-- company name (clickable) -->
+        <!-- company name-->
         <a href="/admin/company/{{ company.company_id }}?next={{request.full_path}}"
            class="fw-bold text-decoration-none text-dark">
           {{ company.company_name }}
         </a>
 
-        <!-- status badge -->
+        <!-- status-->
         <div>
           {% if company.is_blacklisted %}
             <span class="badge bg-dark">Blacklisted</span>
@@ -109,6 +109,8 @@
             <span class="badge bg-success">Approved</span>
           {% elif company.approval_status == "rejected" %}
             <span class="badge bg-danger">Rejected</span>
+          {% elif company.approval_status == "pending" %}
+            <span class="badge bg-danger">Pending</span>
           {% endif %}
         </div>
 

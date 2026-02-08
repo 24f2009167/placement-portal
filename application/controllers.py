@@ -402,8 +402,37 @@ def all_drive():
     )
 
 
-        
-        
+
+# @app.route("/student/drive/<int:drive_id>")
+# @login_required(role="student")
+# def view_all_drive_student(drive_id):
+#     drive = PlacementDrive.query.filter_by(status="approved").all()
+#     if drive.status != "approved":
+#        flash("This drive is not available")
+#        return redirect("/student/dashboard")
+#     next_url = request.args.get("next")
+    
+#     return render_template("drive_details_student.html", drive= drive, next_url=next_url)         
+@app.route("/student/drive/<int:drive_id>")
+@login_required(role="student")
+def view_all_drive_student(drive_id):
+    drive = PlacementDrive.query.get(drive_id)
+
+    if not drive:
+        flash("Drive not found")
+        return redirect("/student/dashboard")
+
+    if drive.status != "approved":
+        flash("This drive is not available")
+        return redirect("/student/dashboard")
+
+    next_url = request.args.get("next")
+
+    return render_template(
+        "drive_details_student.html",
+        drive=drive,
+        next_url=next_url
+    )
         
 
         

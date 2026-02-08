@@ -131,19 +131,7 @@
 }
   </style>
 </head>
-<body>
-  {% with messages = get_flashed_messages() %}
-   {% if messages %}
-      <div>
-         {% for message in messages %}
-          <div class = "alert alert-warning alert-dismissible fade show text-center">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-          </div>
-          {% endfor %}    
-      </div>
-    {% endif %}
-  {% endwith %}    
+<body>   
   <div id="main">
         <nav class="navbar navbar-expand-lg navbar-light bg-light mx-4 rounded-pill shadow-sm">
             <div class="container">
@@ -208,6 +196,18 @@
           <div class="text-center">
             <button class="login-btn">LOGIN</button>
           </div>
+          {% with messages = get_flashed_messages() %}
+          {% if messages %}
+              <div>
+                {% for message in messages %}
+                  <div class = "alert alert-warning alert-dismissible fade show text-center my-2">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                  {% endfor %}    
+              </div>
+            {% endif %}
+          {% endwith %} 
         </form>
       </div>
   </div>

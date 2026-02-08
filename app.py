@@ -1,7 +1,6 @@
 from flask  import Flask
 from application.database import db #step 3
 from werkzeug.security import generate_password_hash
-from flask_login import LoginManager
 from application.models import Student
 app = None
 
@@ -17,14 +16,6 @@ def create_app():
   return app
 
 app = create_app()
-
-
-login_manager = LoginManager()
-login_manager.init_app(app)
-login_manager.login_view = 'login'
-@login_manager.user_loader
-def load_user(student_id):
-  return Student.query.get(int(student_id))
 
 
 from application.controllers import * #step 2

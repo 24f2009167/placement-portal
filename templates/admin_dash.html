@@ -5,7 +5,8 @@
   <title>Admin Dashboard</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">   
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 
 <body class="bg-light">
@@ -15,17 +16,17 @@
 
     <!-- side navbar -->
     <div class="col-md-3 col-lg-2 bg-dark text-white p-3">
-      <h5 class="text-center fw-bold mb-4">Admin Panel</h5>
+      <h5 class="text-center fw-bold mb-4">🖥️ Admin Panel</h5>
 
       <ul class="nav flex-column gap-2">
         <li class="nav-item">
-          <a href="/admin/dashboard" class="nav-link text-white">Dashboard</a>
+          <a href="/admin/dashboard" class="nav-link text-white">⚙️ Dashboard</a>
         </li>
         <li class="nav-item">
-          <a href="/all/companies" class="nav-link text-white">Companies</a>
+          <a href="/all/companies" class="nav-link text-white">🏛️ Companies</a>
         </li>
         <li class="nav-item">
-          <a href="/all/drives" class="nav-link text-white">Drives</a>
+          <a href="/all/drives" class="nav-link text-white">💼 Drives</a>
         </li>
       </ul>
     </div>
@@ -43,7 +44,7 @@
                 <ul class="navbar-nav ms-auto">
                   
                   <li class="nav-item">
-                    <a href="/logout" class="btn btn-outline-danger">Logout</a>
+                    <a href="/logout" class="btn btn-outline-danger bi bi-door-open mx-1">Logout</a>
                   </li>
                 </ul>
               </div>
@@ -77,19 +78,19 @@
 
               <div class="list-group-item d-flex justify-content-between align-items-center">
 
-                <a href="/details/company/{{ company.company_id }}"
+                <a href="/admin/company/{{ company.company_id }}"
                   class="text-decoration-none fw-bold text-dark">
                   {{ company.company_name }}
                 </a>
 
                
                 <div>
-                  <a href="/details/company/approve/{{ company.company_id }}"
+                  <a href="/admin/company/approve/{{ company.company_id }}"
                     class="btn btn-success btn-sm me-2">
                     Approve
                   </a>
 
-                  <a href="/detailsreject/company/{{ company.company_id }}"
+                  <a href="/admin/reject/company/{{ company.company_id }}"
                     class="btn btn-danger btn-sm">
                     Reject
                   </a>

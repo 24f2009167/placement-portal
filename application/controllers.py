@@ -6,6 +6,7 @@ from application.database import db
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
+#this is my login route:
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -55,7 +56,7 @@ def login():
         #     flash("Incorrect password")
         #     return redirect("/login")
         # adding hashed passwords for the sake of security
-        if not check_password_hash(user.password, password):
+        if not check_password_hash(user.password, password):   #check_hash_password is a function from werkzeug.security in flask that comapres the hashed apssword stored in the database in user.password and the plain text password the user stored.
             flash("Incorrect password")
             return redirect("/login")  
     
@@ -76,15 +77,19 @@ def login():
         
     return render_template("login.html")        
 
+
+#this is the logout route
 @app.route("/logout")
 @login_required()
 def logout():
-    session.clear()
+    session.clear() #this is what removes everything stored in the session, the session contains things like user_id, rle and login_status by clearing session the app forgets who the user is and user is no longer considered logged in 
     return redirect("/login")
 
-@app.route("/register/student", methods=["GET", "POST"])
+
+#this is the route for the students to register
+@app.route("/register/student", methods=["GET", "POST"]) # this accepts two type of requests one is GET which shows the registration form and POST which is used to process the submitted form
 def student_register():
-    if request.method== "POST":
+    if request.method== "POST":#this means if the form is submitted get the data from the form
         name=request.form.get("name")
         email=request.form.get("email")
         password=request.form.get("password")
@@ -93,23 +98,25 @@ def student_register():
         year=request.form.get("year")
         cgpa=request.form.get("cgpa")
 
-        if not name or not email or not password or not phone or not branch or not year or not cgpa:
+        if not name or not email or not password or not phone or not branch or not year or not cgpa:#if any of these foelds is missing flash this message
             flash("All fields are mandatory")
             return redirect("/register/student")
         
-        student_exist = Student.query.filter_by(email=email).first()
+        student_exist = Student.query.filter_by(email=email).first() #this query checks if the student already exist with the help of email
         if student_exist:
-            flash("Student already registered")
+            flash("Student already registered") #if the student already exist
             return redirect("/register/student")
         
-        student = Student(name=name, email=email,  password=generate_password_hash(password), phone=phone, branch=branch, year=int(year), cgpa=float(cgpa), is_active=True)
-        db.session.add(student)
-        db.session.commit()
+        student = Student(name=name, email=email,  password=generate_password_hash(password), phone=phone, branch=branch, year=int(year), cgpa=float(cgpa), is_active=True)#else create a new student object and generate hashed password and year is converted to integer and cgpa is converted to float.
+        db.session.add(student)#add the student to the database 
+        db.session.commit()#permanently save that
 
-        flash("Registration completed please login")
+        flash("Registration completed please login")#after successful registration flash
         return redirect("/login")
     return render_template("register_student.html")
 
+
+#this is the route for company registration 
 @app.route("/register/company", methods=["GET", "POST"])
 def company_register():
     if request.method== "POST":
@@ -133,19 +140,99 @@ def company_register():
         db.session.add(company)
         db.session.commit()
  
-
         flash("Registration completed please login once approved")
         return redirect("/login")
     return render_template("register_company.html")
 
+#<-------------------ABOVE  WAS EVERYTHING USED TO LOG IN, LOG OUT AND REGISTRATION--------------------------------------------------->
+
+#NOW THIS IS WHERE THE DASHBOARDS STARTS
+
+#<----------------------THIS IS MY COMPANY DASHBOARD---------------------------------------->
+
 @app.route("/company/dashboard")
 @login_required(role="company")
 def company_dashboard():
-    company_id = session.get("user_id")
+    #when the company logs in its ID is stored in session and fetches that ID so you know which ccomapny is cuttently using the system
+    company_id = session.get("user_id") 
+    #it looks in the company table and then provides the row whose company_id matches the logged-in company .first()  is used to return a single object.
     company = Company.query.filter_by(company_id=company_id).first()
+    #this looks in the placement drive table and provides all the placement drives posted by the company
     drives = PlacementDrive.query.filter_by(company_id=company_id).all()
+    #Now here we join two tables and Application.query(starts from the application table and .join(PlacementDrive)) this connect applications with drives and .all() return all the matching records
     applications = (Application.query.join(PlacementDrive).filter(PlacementDrive.company_id == company_id).all())
+    #here the html is rendered and the values on the right side are the values or pytho abjects i fetched from the database and on the left side there are the names HTML will  use to access those.
     return render_template("company_dash.html", company=company, drives=drives, applications = applications)
+
+
+#----------------THIS ROUTE LET THE COMPANY CREATE IT'S OWN DRIVES ONLY IF THE COMPANY IS APPROVED---------------
+@app.route("/company/create_drive", methods=["GET", "POST"])
+@login_required(role="company")
+def create_drive():
+    company_id = session.get("user_id")#Get the logged in companies id
+
+    company = Company.query.get(company_id)#fetch companies record
+
+     #this code of block prvents unapproved companies from posting drives
+    if company.approval_status != "approved":
+        flash("Your company is not approved to create placement drives yet.")
+        return redirect("/company/dashboard")                                                          #only approved companies can create drives
+
+    if request.method == "POST":#now when the form is submitted read all the inputs
+        job_title = request.form.get("job_title")
+        job_description = request.form.get("job_description")
+        eligibility_criteria = request.form.get("eligibility_criteria")
+        application_deadline = request.form.get("application_deadline")
+        application_deadline = datetime.strptime(application_deadline, "%Y-%m-%d").date()
+        salary = request.form.get("salary")
+
+        if not job_title or not job_description or not eligibility_criteria or not application_deadline:
+            flash("All fields are mandatory")
+            return redirect("/company/create_drive")
+
+        drive = PlacementDrive(
+            company_id=company_id,
+            job_title=job_title,
+            job_description=job_description,
+            eligibility_criteria=eligibility_criteria,
+            application_deadline=application_deadline,
+            salary = salary,
+            status="pending"
+        )
+
+        db.session.add(drive)
+        db.session.commit()
+
+        flash("Placement drive created and sent for admin approval")
+        return redirect("/company/dashboard")
+
+    return render_template("create_drive.html")
+
+@app.route("/company/application/<int:app_id>/shortlist")
+@login_required(role="company")
+def approve_application(app_id):
+    application = Application.query.get(app_id)
+    application.status ="Shortlisted"
+    db.session.commit()
+    flash("Student shortlisted")
+    return redirect("?company/dashboard")
+
+@app.route("/company/application/<int:app_id>/reject")
+@login_required(role="comapny")
+def reject_application(app_id):
+    application = Application.query.get(app_id)
+    application.status = "Rejected"
+    db.session.commit()
+    flash("Application rejected")
+    return redirect("/comany/dashboard")
+
+#<------------------------HERE THE COMPANY DASHBOARD ROUTES ENDS--------------------------------->
+
+
+
+#<-------------------------STUDENT DASHBOARD'S ROUTES START FROM HERE------------------------------->
+
+
 
 @app.route("/student/dashboard")
 @login_required(role="student")
@@ -156,6 +243,59 @@ def student_dashboard():
     applications = Application.query.filter_by(student_id=student_id).all()
     applied_drive_ids = [app.drive_id for app in applications]
     return render_template("student_dash.html", drives=approved_drives, applied_drive_ids=applied_drive_ids, applications = applications, student = student)
+
+@app.route("/apply/<int:drive_id>", methods=["POST"])
+@login_required(role="student")
+def apply_drive(drive_id):
+    student_id = session.get("user_id")
+    existing_application = Application.query.filter_by(student_id = student_id, drive_id=drive_id).first() #checks if the student had alredy applied
+    if existing_application:
+        flash("you have already applied for this drive")
+        return redirect("/student/dashboard")
+    else:
+       application = Application(student_id=student_id, drive_id=drive_id)
+    db.session.add(application)
+    db.session.commit()
+    flash("Application submitted successfully")
+    return redirect("/student/dashboard")
+
+# @app.route("/student/drive/<int:drive_id>")
+# @login_required(role="student")
+# def view_all_drive_student(drive_id):
+#     drive = PlacementDrive.query.filter_by(status="approved").all()
+#     if drive.status != "approved":
+#        flash("This drive is not available")
+#        return redirect("/student/dashboard")
+#     next_url = request.args.get("next")
+    
+#     return render_template("drive_details_student.html", drive= drive, next_url=next_url)         
+@app.route("/student/drive/<int:drive_id>")
+@login_required(role="student")
+def view_all_drive_student(drive_id):
+    drive = PlacementDrive.query.get(drive_id)
+
+    if not drive:
+        flash("Drive not found")
+        return redirect("/student/dashboard")
+
+    if drive.status != "approved":
+        flash("This drive is not available")
+        return redirect("/student/dashboard")
+
+    next_url = request.args.get("next")
+
+    return render_template(
+        "drive_details_student.html",
+        drive=drive,
+        next_url=next_url
+    )
+
+
+#<-------------------------HERE MY STUDENT DASHBOARDS'S ROUTES ENDS---------------------->
+
+
+
+#<------------------------HERE MY ADMIN DASHBOARD'S ROUTES START---------------------------->
 
 @app.route("/admin/dashboard")
 @login_required(role='admin')
@@ -205,81 +345,6 @@ def approve_drive(drive_id):
     db.session.commit()
     flash("Placement drive approved")
     return redirect("/admin/dashboard")
-
-@app.route("/apply/<int:drive_id>", methods=["POST"])
-@login_required(role="student")
-def apply_drive(drive_id):
-    student_id = session.get("user_id")
-    existing_application = Application.query.filter_by(student_id = student_id, drive_id=drive_id).first() #checks if the student had alredy applied
-    if existing_application:
-        flash("you have already applied for this drive")
-        return redirect("/student/dashboard")
-    else:
-       application = Application(student_id=student_id, drive_id=drive_id).first()
-    db.session.add(application)
-    db.session.commit()
-    flash("Application submitted successfully")
-    return redirect("/student/dashboard")
-
-@app.route("/company/create_drive", methods=["GET", "POST"])
-@login_required(role="company")
-def create_drive():
-    company_id = session.get("user_id")
-
-    company = Company.query.get(company_id)
-
-     
-    if company.approval_status != "approved":
-        flash("Your company is not approved to create placement drives yet.")
-        return redirect("/company/dashboard")                                                          #only approved companies can create drives
-
-    if request.method == "POST":
-        job_title = request.form.get("job_title")
-        job_description = request.form.get("job_description")
-        eligibility_criteria = request.form.get("eligibility_criteria")
-        application_deadline = request.form.get("application_deadline")
-        application_deadline = datetime.strptime(application_deadline, "%Y-%m-%d").date()
-        salary = request.form.get("salary")
-
-        if not job_title or not job_description or not eligibility_criteria or not application_deadline:
-            flash("All fields are mandatory")
-            return redirect("/company/create_drive")
-
-        drive = PlacementDrive(
-            company_id=company_id,
-            job_title=job_title,
-            job_description=job_description,
-            eligibility_criteria=eligibility_criteria,
-            application_deadline=application_deadline,
-            salary = salary,
-            status="pending"
-        )
-
-        db.session.add(drive)
-        db.session.commit()
-
-        flash("Placement drive created and sent for admin approval")
-        return redirect("/company/dashboard")
-
-    return render_template("create_drive.html")
-
-@app.route("/company/application/<int:app_id>/shortlist")
-@login_required(role="company")
-def approve_application(app_id):
-    application = Application.query.get(app_id)
-    application.status ="Shortlisted"
-    db.session.commit()
-    flash("Student shortlisted")
-    return redirect("?company/dashboard")
-
-@app.route("/company/application/<int:app_id>/reject")
-@login_required(role="comapny")
-def reject_application(app_id):
-    application = Application.query.get(app_id)
-    application.status = "Rejected"
-    db.session.commit()
-    flash("Application rejected")
-    return redirect("/comany/dashboard")
 
 @app.route("/admin/company/<int:company_id>")
 @login_required(role="admin")
@@ -403,36 +468,7 @@ def all_drive():
 
 
 
-# @app.route("/student/drive/<int:drive_id>")
-# @login_required(role="student")
-# def view_all_drive_student(drive_id):
-#     drive = PlacementDrive.query.filter_by(status="approved").all()
-#     if drive.status != "approved":
-#        flash("This drive is not available")
-#        return redirect("/student/dashboard")
-#     next_url = request.args.get("next")
-    
-#     return render_template("drive_details_student.html", drive= drive, next_url=next_url)         
-@app.route("/student/drive/<int:drive_id>")
-@login_required(role="student")
-def view_all_drive_student(drive_id):
-    drive = PlacementDrive.query.get(drive_id)
 
-    if not drive:
-        flash("Drive not found")
-        return redirect("/student/dashboard")
-
-    if drive.status != "approved":
-        flash("This drive is not available")
-        return redirect("/student/dashboard")
-
-    next_url = request.args.get("next")
-
-    return render_template(
-        "drive_details_student.html",
-        drive=drive,
-        next_url=next_url
-    )
         
 
         

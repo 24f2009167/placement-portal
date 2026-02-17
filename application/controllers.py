@@ -38,6 +38,9 @@ def login():
             if user.approval_status == "pending":
                 flash("Company not approved yet")
                 return redirect("/login")
+            if user.approval_status == "rejected":
+                flash("Company is rejected please contact Admin email: manager@user.com")
+                return redirect("/login")
             if user.is_blacklisted == True:
                 flash("Company is blacklisted")
                 return redirect("/login")
@@ -466,12 +469,43 @@ def all_drive():
         search=search
     )
 
+@app.route("/all/applications")
+@login_required(role="admin")
+def admin_applications():
+    search = request.args.get("search")
+    status = request.args.get('status')
 
+    query = Application.query.join(Student).join(PlacementDrive).join(Company)
 
+    if search:
+        query = query.filter(Student.name.ilike(f"%{search}%"))
+    if status:
+        query = query.filter(Application.status == status)
 
+    applications = query.all()
+
+    return render_template("all_Applications.html", applications= applications, search=search, status=status)    
+
+@app.route("/all/students")
+@login_required(role="admin")
+def all_students():
+    search = request.args.get("search")
+    query = Student.query
+    if search:
+        query = query.filter(Student.name.ilike(f"%{search}%"))
+
+    students = query.all()
+    return render_template("all_students.html", search=search, students=students)    
+
+@app.route("/student/details/<int:student_id>")
+@login_required(role="admin")
+def view_student(student_id):
+    student = Student.query.get(student_id)
+    next_url = request.args.get("next")
+    return render_template("student_details.html", student = student, next_url=next_url)
         
 
-        
+
         
     
 

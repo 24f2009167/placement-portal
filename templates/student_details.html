@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">Student Details </h4>
+    {%if next_url%}
+       <a href="{{next_url}}" class="btn btn-outline-secondary">
+        Back
+       </a>
+    {%else%}
+       <a href = "/admin/dashboard" class="btn btn-outline-secondary">
+        Back
+       </a>   
+    {%endif%}   
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <div class="row mb-3">
+        <div class="col-md-4 fw-bold">Student Name</div>
+        <div class="col-md-8">{{ student.name }}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4 fw-bold">Email</div>
+        <div class="col-md-8">{{ student.email }}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4 fw-bold">Phone</div>
+        <div class="col-md-8">{{ student.phone}}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4 fw-bold">CGPA</div>
+        <div class="col-md-8">{{ student.cgpa }}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4 fw-bold">Branch</div>
+        <div class="col-md-8">{{ student.branch}}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4 fw-bold">Year</div>
+        <div class="col-md-8">{{ student.year }}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4 fw-bold">Resume</div>
+        <div class="col-md-8">Resume.pdf</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

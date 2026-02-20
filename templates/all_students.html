@@ -15,7 +15,50 @@
     }
     .sidebar a:hover {
       transform: translateX(8px) scale(1.05);
+      background-color: rgb(68, 67, 92);
     }
+    .sidebar{
+       background: linear-gradient(180deg, #000000, #082d51);
+    }
+    .navbar{
+      background: linear-gradient(720deg,  rgb(42, 32, 84),rgb(107, 137, 162));
+    }
+    body{
+      background: linear-gradient(538deg, rgb(4, 22, 56),rgb(44, 97, 131));
+    }
+    .glass-input {
+      background: #2e2935;
+      width: 100%;
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 10px;
+    }
+    .glass-input:focus {
+      box-shadow:
+        0 0 10px rgba(96, 165, 250, 0.5),
+        0 0 20px rgba(96, 165, 250, 0.4);
+    }
+.card {
+    background: #e5e7ebb3;
+    border-radius: 20px;
+    border: none;
+
+    box-shadow:
+      10px 10px 20px rgba(0,0,0,0.2),
+      -5px -5px 15px rgba(255,255,255,0.1);
+}
+.list-group-item {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.522);
+  margin: 8px 12px;
+  padding: 5px 8px;
+  transition: 0.25s ease;
+}
+
+.list-group-item:hover {
+  background: rgb(255, 255, 255);
+  transform: translateX(4px);
+}
   </style>
 </head>
 
@@ -44,6 +87,9 @@
         <li class="nav-item">
           <a href="/all/students" class="nav-link text-white">🎓 Students</a>
         </li>
+        <li class="nav-item">
+          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
+        </li>
       </ul>
     </div>
 
@@ -51,20 +97,7 @@
     <div class="col-md-9 col-lg-10 p-4">
       <nav class="navbar navbar-expand-lg navbar-light bg-light mx-4 rounded-pill shadow-sm">
             <div class="container">
-              
-
-              <a class="portal-title navbar-brand fw-bold fs-4">All Students</a>
-
-
-              <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ms-auto">
-                  
-                  <li class="nav-item">
-                    <a href="/logout" class="btn btn-outline-danger bi bi-door-open mx-1">Logout</a>
-                  </li>
-                </ul>
-              </div>
-
+              <a class="portal-title navbar-brand fw-bold text-white fs-4">All Students</a>
             </div>
           </nav>
 
@@ -77,7 +110,7 @@
             <input
               type="text"
               name="search"
-              class="form-control"
+              class="glass-input"
               placeholder="Search student by name"
               style="max-width: 300px;"
             >
@@ -101,13 +134,12 @@
     {% if students %}
       {% for student in students %}
 
-      <div class="list-group-item d-flex justify-content-between align-items-center">
-
+      <div class="list-group-item">
+      
         <a href="/student/details/{{ student.student_id }}?next={{ request.full_path }}"
         class="fw-bold text-decoration-none text-dark">
-        {{ student.name }}
-        </a>
 
+        <div class="fw-bold">{{ student.name }}</div>
         <!-- status-->
         <div>
           {% if student.is_active %}
@@ -116,9 +148,8 @@
           <span class="badge bg-danger">Deactivated</span>  
           {% endif %}
         </div>
-
-      </div>
-
+    </div>
+  </a>
       {% endfor %}
     {% else %}
       <div class="list-group-item text-center text-muted">

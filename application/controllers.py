@@ -292,6 +292,68 @@ def view_all_drive_student(drive_id):
         drive=drive,
         next_url=next_url
     )
+@app.route("/student/companies")
+@login_required(role="student")
+def student_companies():
+    status = request.args.get("status", "approved")
+    search = request.args.get("search")
+
+    query = Company.query   # ← start ONE query
+
+    # status filter
+    if status == "approved":
+        query = query.filter(
+            Company.approval_status == "approved",
+            Company.is_blacklisted == False
+        )
+    elif status == "rejected":
+        query = query.filter(Company.approval_status == "rejected")
+    elif status == "blacklisted":
+        query = query.filter(Company.is_blacklisted == True)
+    elif status == "pending":
+        query = query.filter(Company.approval_status == "pending")    
+    else:
+        query = query.filter(False)
+
+    # search filter (THIS is the only thing you wanted to add)
+    if search:
+        query = query.filter(
+            Company.company_name.ilike(f"%{search}%")
+        )
+
+    companies = query.all()   # ← execute ONCE
+
+    return render_template(
+        "student_companies.html",
+        companies=companies,
+        status=status,
+        search=search
+    )
+@app.route("/student/drives")
+@login_required(role="student")
+def student_drives():
+    search = request.args.get("search")
+
+    query = PlacementDrive.query  # ← start ONE query
+
+    # status filter
+ 
+    query = query.filter(
+           PlacementDrive.status == "approved"
+        )
+    # search filter (THIS is the only thing you wanted to add)
+    if search:
+        query = query.filter(
+            PlacementDrive.job_title.ilike(f"%{search}%")
+        )
+
+    drives = query.all()   # ← execute ONCE
+
+    return render_template(
+        "student_drives.html",
+        drives=drives,
+        search=search
+    )
 
 
 #<-------------------------HERE MY STUDENT DASHBOARDS'S ROUTES ENDS---------------------->

@@ -1,11 +1,12 @@
 from application.utils import login_required
-from flask import Flask, render_template,redirect,request, session, flash
+from flask import Flask, render_template,redirect,request, session, flash, send_from_directory, abort
 from flask import current_app as app #it refers to the app object created
 from .models import * # both resides in same folder
 from application.database import db
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
-
+from werkzeug.utils import secure_filename
+import os
 #this is my login route:
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -235,14 +236,16 @@ def reject_application(app_id):
 
 #<-------------------------STUDENT DASHBOARD'S ROUTES START FROM HERE------------------------------->
 
-
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
 @app.route("/student/dashboard")
 @login_required(role="student")
 def student_dashboard():
     student_id = session.get("user_id")
     student = Student.query.get(student_id)
-    approved_drives = PlacementDrive.query.filter_by(status="approved").all()
+    approved_drives = PlacementDrive.query.filter(PlacementDrive.status == "approved", PlacementDrive.application_deadline >= datetime.now()).all()
     applications = Application.query.filter_by(student_id=student_id).all()
     applied_drive_ids = [app.drive_id for app in applications]
     return render_template("student_dash.html", drives=approved_drives, applied_drive_ids=applied_drive_ids, applications = applications, student = student)
@@ -272,6 +275,8 @@ def apply_drive(drive_id):
 #     next_url = request.args.get("next")
     
 #     return render_template("drive_details_student.html", drive= drive, next_url=next_url)         
+
+#--------------THIS IS TO FETCH DRIVE DETAILS---------------------
 @app.route("/student/drive/<int:drive_id>")
 @login_required(role="student")
 def view_all_drive_student(drive_id):
@@ -292,68 +297,109 @@ def view_all_drive_student(drive_id):
         drive=drive,
         next_url=next_url
     )
+
 @app.route("/student/companies")
 @login_required(role="student")
 def student_companies():
     status = request.args.get("status", "approved")
     search = request.args.get("search")
-
     query = Company.query   # ← start ONE query
-
     # status filter
     if status == "approved":
         query = query.filter(
             Company.approval_status == "approved",
-            Company.is_blacklisted == False
+            Company.is_blacklisted == 0
         )
-    elif status == "rejected":
-        query = query.filter(Company.approval_status == "rejected")
-    elif status == "blacklisted":
-        query = query.filter(Company.is_blacklisted == True)
-    elif status == "pending":
-        query = query.filter(Company.approval_status == "pending")    
-    else:
-        query = query.filter(False)
-
     # search filter (THIS is the only thing you wanted to add)
     if search:
         query = query.filter(
             Company.company_name.ilike(f"%{search}%")
         )
-
     companies = query.all()   # ← execute ONCE
-
     return render_template(
         "student_companies.html",
         companies=companies,
         status=status,
         search=search
     )
+
+#----------------THIS IS FOR DRIVE DASHBOARD-----------------
 @app.route("/student/drives")
 @login_required(role="student")
 def student_drives():
     search = request.args.get("search")
-
     query = PlacementDrive.query  # ← start ONE query
-
     # status filter
- 
     query = query.filter(
            PlacementDrive.status == "approved"
         )
+    query = query.filter(PlacementDrive.application_deadline >= datetime.now().date())
     # search filter (THIS is the only thing you wanted to add)
     if search:
         query = query.filter(
             PlacementDrive.job_title.ilike(f"%{search}%")
         )
-
     drives = query.all()   # ← execute ONCE
-
     return render_template(
         "student_drives.html",
         drives=drives,
         search=search
     )
+
+#-----------THIS IS FOR THE APPLICATIONS TO BE DISPLAYED FOR STUDENTS---------
+@app.route("/student/application")
+@login_required(role="student")
+def student_applications():
+    student_id = session.get("user_id")
+    status = request.args.get("status", "all")
+    search = request.args.get("search")
+
+    query = Application.query.filter(Application.student_id == student_id)
+    if status != "all":
+        query = query.filter(Application.status == status)
+    if search:
+        query = query.join(PlacementDrive).filter(PlacementDrive.job_title.ilike(f"%{search}%"))
+    applications = query.order_by(Application.applied_on.desc()).all()
+
+    return render_template("student_applications.html", applications=applications)
+
+@app.route("/student/edit/profile", methods=["GET", "POST"])
+@login_required(role="student")
+def edit_student_profile():
+    student_id = session.get("user_id")
+    student = Student.query.get(student_id)
+
+    if request.method == "POST":
+        student.name = request.form.get("name")
+        student.email = request.form.get("email")
+        student.phone = request.form.get("phone")
+        student.cgpa = request.form.get("cgpa")
+        student.branch = request.form.get("branch")
+        student.year = request.form.get("year")
+        file = request.files.get("resume")
+    
+        if file and file.filename != "":
+            if allowed_file(file.filename):
+
+                filename = secure_filename(file.filename)
+
+                # Make filename unique
+                filename = f"{student_id}_resume.pdf"
+
+                file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+
+                student.resume = filename   # Save filename in DB
+
+            else:
+                flash("Only PDF files allowed!")
+                return redirect("/student/edit/profile")
+
+        db.session.commit()
+
+        flash("Profile updated successfully!")
+        return redirect("/student/dashboard")
+    
+    return render_template("edit_profile_student.html", student=student)
 
 
 #<-------------------------HERE MY STUDENT DASHBOARDS'S ROUTES ENDS---------------------->
@@ -566,7 +612,18 @@ def view_student(student_id):
     next_url = request.args.get("next")
     return render_template("student_details.html", student = student, next_url=next_url)
         
+# @app.route("/student/details/<int:student_id>/resume")
+# @login_required(role="admin")
+# def view_student_resume(student_id):
+#     student = Student.query.get_or_404(student_id)
 
+#     if not student.resume:
+#         abort(404)
+
+#     return send_from_directory(
+#         app.config["UPLOAD_FOLDER"],
+#         student.resume
+#     )
 
         
     

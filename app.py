@@ -2,6 +2,8 @@ from flask  import Flask
 from application.database import db #step 3
 from werkzeug.security import generate_password_hash
 from application.models import Student
+import os
+from werkzeug.utils import secure_filename
 app = None
 
 def create_app():
@@ -10,6 +12,11 @@ def create_app():
   app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///inventory.sqlite3'#step3
 
   app.secret_key = "a9a02908705922423d5bc9b2643f6cfb609565fb57151f72be3ff160bedcc4c4"
+
+  app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "static/resumes")
+  app.config['ALLOWED_EXTENSIONS'] = {'pdf'}
+  app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
+  os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
   db.init_app(app)#step3
   app.app_context().push()#step 1

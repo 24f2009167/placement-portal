@@ -6,6 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+    body{
+      background: linear-gradient(135deg, rgb(113, 159, 205), rgb(3, 39, 74));
+    }
+    .card {
+    background: #e5e7eb7e;
+    border-radius: 20px;
+    border: none;
+
+    box-shadow:
+      10px 10px 20px rgba(0,0,0,0.2),
+      -5px -5px 15px rgba(255,255,255,0.1);
+}
+  </style>
 </head>
 
 <body class="bg-light">
@@ -15,11 +29,11 @@
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold">Student Details </h4>
     {%if next_url%}
-       <a href="{{next_url}}" class="btn btn-outline-secondary">
+       <a href="{{next_url}}" class="btn btn-outline-light">
         Back
        </a>
     {%else%}
-       <a href = "/admin/dashboard" class="btn btn-outline-secondary">
+       <a href = "/admin/dashboard" class="btn btn-outline-light">
         Back
        </a>   
     {%endif%}   
@@ -30,37 +44,39 @@
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Student Name</div>
-        <div class="col-md-8">{{ student.name }}</div>
+        <div class="col-md-8 text-white">{{ student.name }}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Email</div>
-        <div class="col-md-8">{{ student.email }}</div>
+        <div class="col-md-8 text-white">{{ student.email }}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Phone</div>
-        <div class="col-md-8">{{ student.phone}}</div>
+        <div class="col-md-8 text-white">{{ student.phone}}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">CGPA</div>
-        <div class="col-md-8">{{ student.cgpa }}</div>
+        <div class="col-md-8 text-white">{{ student.cgpa }}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Branch</div>
-        <div class="col-md-8">{{ student.branch}}</div>
+        <div class="col-md-8 text-white">{{ student.branch}}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Year</div>
-        <div class="col-md-8">{{ student.year }}</div>
+        <div class="col-md-8 text-white">{{ student.year }}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Resume</div>
-        <div class="col-md-8">Resume.pdf</div>
+        <div class="col-md-8 text-white">{{ student.resume }}</div>
+        
+          </div>
       </div>
     </div>
   </div>

@@ -6,20 +6,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body{
+      background: linear-gradient(135deg, rgb(113, 159, 205), rgb(3, 39, 74));
+    }
+    .card {
+    background: #e5e7eb7e;
+    border-radius: 20px;
+    border: none;
+
+    box-shadow:
+      10px 10px 20px rgba(0,0,0,0.2),
+      -5px -5px 15px rgba(255,255,255,0.1);
+}
+  </style>
 </head>
 
-<body class="bg-light">
+<body>
 
 <div class="container mt-5">
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold">Company Details</h4>
     {%if next_url%}
-       <a href="{{next_url}}" class="btn btn-outline-secondary">
+       <a href="{{next_url}}" class="btn btn-outline-light">
         Back
        </a>
     {%else%}
-       <a href = "/admin/dashboard" class="btn btn-outline-secondary">
+       <a href = "/admin/dashboard" class="btn btn-outline-light">
         Back
        </a>   
     {%endif%}   
@@ -30,42 +44,40 @@
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Company Name</div>
-        <div class="col-md-8">{{ company.company_name }}</div>
+        <div class="col-md-8 text-white">{{ company.company_name }}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Email</div>
-        <div class="col-md-8">{{ company.email }}</div>
+        <div class="col-md-8 text-white">{{ company.email }}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">HR Name</div>
-        <div class="col-md-8">{{ company.hr_name }}</div>
+        <div class="col-md-8 text-white">{{ company.hr_name }}</div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Website</div>
         <div class="col-md-8">
-          <a href="{{ company.website }}" target="_blank">{{ company.website }}</a>
+          <a class="text-white" href="{{ company.website }}" target="_blank">{{ company.website }}</a>
         </div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-4 fw-bold">Approval Status</div>
-        <div class="col-md-8">{{ company.approval_status }}</div>
+        <div class="col-md-8 text-white">{{ company.approval_status }}</div>
       </div>
 
       <div class="row">
         <div class="col-md-4 fw-bold">Blacklisted</div>
-        <div class="col-md-8">
+        <div class="col-md-8 text-white">
           {{ "Yes" if company.is_blacklisted else "No" }}
         </div>
       </div>
 
     </div>
   </div>
-
 </div>
-
 </body>
 </html>

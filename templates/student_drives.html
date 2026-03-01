@@ -18,10 +18,10 @@
       background-color: rgb(68, 67, 92);
     }
     .sidebar{
-       background: linear-gradient(180deg, #000000, #2b0541c6);
+       background: linear-gradient(180deg, #000000, #051c41c6);
     }
     .navbar{
-      background: linear-gradient(540deg,  rgb(28, 23, 37),rgb(147, 107, 162));
+      background: linear-gradient(rgb(107, 128, 162));
     }
     body{
       background: linear-gradient(540deg,  rgb(28, 23, 37),rgb(147, 107, 162));
@@ -140,7 +140,7 @@
     {% if drives %}
       {% for drive in drives %}
  <div class="list-group-item">
-  <a href="/admin/drive/{{ drive.drive_id }}?next={{request.full_path}}"
+  <a href="/student/drive/details/{{ drive.drive_id }}?next={{request.full_path}}"
      class="d-flex justify-content-between align-items-center text-decoration-none text-dark p-3 rounded-3">
 
     <div class="fw-bold">

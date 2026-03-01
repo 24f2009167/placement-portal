@@ -346,6 +346,13 @@ def student_drives():
         search=search
     )
 
+@app.route("/student/drive/details/<int:drive_id>")
+@login_required(role="student")
+def view_drive_student(drive_id):
+    next_url = request.args.get("next")
+    drive = PlacementDrive.query.get(drive_id)
+    return render_template("drive_details_student.html", drive = drive, next_url=next_url)
+
 #-----------THIS IS FOR THE APPLICATIONS TO BE DISPLAYED FOR STUDENTS---------
 @app.route("/student/application")
 @login_required(role="student")

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">Edit Profile </h4>
+    {%if next_url%}
+       <a href="{{next_url}}" class="btn btn-outline-secondary">
+        Back
+       </a>
+    {%else%}
+       <a href = "/company/dashboard" class="btn btn-outline-secondary">
+        Back
+       </a>   
+    {%endif%}   
+  </div>
+ 
+  <form method="POST" enctype="multipart/form-data">
+
+      <div class="row mb-3">
+        <label>Company Name</label>
+        <input type="text" name="company_name" class="form-control" value="{{company.company_name}}">
+      </div>
+
+      <div class="row mb-3">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" value="{{company.email}}">
+      </div>
+      <div class="row mb-3">
+        <label>HR Name</label>
+        <input type="text" name="hr_name" class="form-control" value="{{company.hr_name}}">
+      </div>
+      <div class="row mb-3">
+        <label>Website</label>
+        <input type="url" name="website" class="form-control" value="{{company.website}}">
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="/company/dashboard" class="btn btn-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

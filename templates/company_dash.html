@@ -5,99 +5,199 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Company Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+    .sidebar a {
+         display: block;
+         padding: 12px 20px;
+         transition: transform 0.2s ease;
+    }
+    .sidebar a:hover {
+      transform: translateX(8px) scale(1.05);
+      background-color: rgb(68, 67, 92);
+    }
+    .sidebar{
+       background: linear-gradient(180deg, #000000, #051c41c6);
+    }
+    .navbar{
+      background: linear-gradient(rgb(107, 128, 162));
+    }
+    body{
+      background: linear-gradient(540deg,  rgb(5, 44, 75),rgb(49, 72, 96));
+    }
+    .card {
+    border-radius: 10px;
+    border: none;
+
+    box-shadow:
+      10px 10px 20px rgba(0,0,0,0.2),
+      -5px -5px 15px rgba(255,255,255,0.1);
+}
+.list-group-item {
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.522);
+  margin: 5px 10px;
+  padding: 8px 10px;
+  transition: 0.25s ease;
+}
+
+.list-group-item:hover {
+  background: rgb(148, 177, 202);
+  transform: translateX(4px);
+}
+.list-group {
+  margin-top: 2rem;
+  border-radius: 12px;
+  background: rgb(148, 177, 202);
+  /* margin: 5px 10px; */
+  padding: 8px 10px;
+  transition: 0.25s ease;
+
+
+}
+.action-card {
+  border-radius: 12px;
+  background: #b9b0be;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  min-height: 350px;
+}
+
+.custom-btn-dark {
+  background: #7b7bb1;
+  color: white;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.custom-btn-dark:hover {
+  background: #9999b686;
+}
+
+.custom-btn-primary {
+  background: linear-gradient(90deg, #3e2f50, #ad63a2);
+  color: white;
+  border-radius: 5px;
+  padding: 10px;
+  border: none;
+}
+
+.custom-btn-primary:hover {
+  opacity: 0.9;
+}
+  </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light px-4">
-        <a class="navbar-brand fw-bold">{{company.company_name}}</a>
-        <div class="my-1">
-            <a href="/company/create_drive" class="btn btn-success btn-sm mb-3">
-              + Create Placement Drive
-            </a>
-        </div>
+    <div class="container-fluid">
+  <div class="row min-vh-100">
 
-        <div class="ms-auto">
-            <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
-        </div>
-        
-    </nav>
-    <div class="container mt-4">
-        <div class="mb-4">
-            <h2>Welcome, {{company.company_name}}</h2>
-            <p class="text-muted">Manage placement drives and review student applications.</p>
-        </div>
+    <!-- Sidebar -->
+    <div class="sidebar col-md-3 col-lg-2 bg-dark text-white p-3">
+      <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
 
-        <div class="card mb-5">
-            <div class="card-header fw-bold">
-                Your Placement Drives
-            </div>
-            <div class="card-body p-0">
-                <table class="table table-bordered table-hover">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Job Title</th>
-                            <th>Eligibility</th>
-                            <th>Deadline</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if drives%}
-                        {% for drive in drives %}
-                        <tr>
-                            <td> {{ drive.job_title }} </td>
-                            <td> {{ drive.eligibility_criteria }} </td>
-                            <td> {{ drive.application_deadline }} </td>
-                            <td>
-                                <span class="badge bg-info text-dark">{{ drive.status }}</span>  
-                            </td>
-                        </tr>
-                        {% endfor %}
-                        {% else %}
-                        <tr>
-                            <td colspan="4" class="text-center text-muted">
-                                No placement drives created yet.
-                            </td>
-                        </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-<div class ="card">
-    <div class="card-header fw-bold">
-            Student Applications
-     </div>
-    <div class="card-body p-0">
-        <table class="table table-striped mb-0">
-            <thead class="table-light">
-                 <tr>
-                    <th>Student Name</th>
-                    <th>Job Title</th>
-                    <th>Applied On</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% if applications %}
-                    {% for app in applications %}
-                <tr>
-                    <td>{{ app.student.name }}</td>
-                    <td> {{app.drive.job_title}} </td>
-                    <td>{{app.applied_on.strftime('%d %b %Y')}}</td>
-                    <td> <span class="badge bg-warning text-dark">{{app.status}}</span> </td>
-                </tr>
-            {% endfor %}
-        {% else %}
-            <tr>
-                <td colspan="4" class="text-center text-muted">
-                    No applications received yet.
-                </td>
-            </tr> 
-        {% endif %}           
-            </tbody>
-        </table>
+      <ul class="nav flex-column gap-2">
+        <li class="nav-item">
+          <a href="/company/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a href="/drive/company" class=" nav-link text-white">💼 Drives</a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link text-white">📄 Applications </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link text-white">🎓 Students </a>
+        </li>
+        <li class="nav-item">
+          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
+        </li>
+      </ul>
     </div>
+
+<div class="col-md-9 col-lg-10 p-4">
+
+  <div class="row mt-2">
+
+  <!-- LEFT SIDE -->
+    <div class="col-md-8">
+
+    <h1 class="text-white">Welcome, {{ company.company_name }}</h1>
+    <div class="text-white mb-3" style="font-size: large;">
+      Manage placement drives & applications
+    </div>
+
+    <!-- Stats cards -->
+    <div class="d-flex gap-4" style="margin-top: 4rem; height: 10rem;">
+      <div class="card p-4 stat-card" style="width: 18rem; background-color: #a49ea9;">
+        <h2 class="fw-bold mt-3">{{ drives|length }}</h2>
+        <p class="mb-0">Active Drives</p>
+      </div>
+
+      <div class="card p-4 stat-card" style="width: 18rem; background-color: #a49ea9;">
+        <h2 class="fw-bold mt-3">{{ applications|length }}</h2>
+        <p class="mb-0">Total Applications</p>
+      </div>
+    </div>
+
+    <!-- Drives list -->
+    <div class="text-white mt-4">
+      <h4>Here are your active placement drives</h4>
+    </div>
+
+    <div class="list-group list-group-flush">
+      {% if drives %}
+        {% for drive in drives %}
+          <a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path }}"
+             class="flex-grow-1 text-decoration-none text-dark">
+            <div class="list-group-item">
+            <div class="fw-bold">
+              Job Title:
+              <div style="font-weight: normal;">{{ drive.job_title }}</div>
+            </div>
+
+            <div class="fw-bold">
+              Application Deadline:
+              <div style="font-weight: normal;">{{ drive.application_deadline }}</div>
+            </div>
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="list-group-item text-center text-muted">
+          No placement drives available right now.
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- RIGHT SIDE (TALL CARD) -->
+  <div class="col-md-4">
+
+    <div class="card action-card p-4">
+
+      <h5 class="fw-bold mb-3">{{ company.company_name }}</h5>
+
+      <p class="text-muted small mb-4">
+        Manage your company profile and create placement drives.
+      </p>
+      <p>Company Name: {{ company.company_name }}</p>
+      <p>HR Name: {{ company.hr_name }}</p>
+
+      <div class="d-grid gap-3">
+        <a href="/edit/company/details" class="btn custom-btn-dark">
+          Edit Details
+        </a>
+
+        <a href="/company/create_drive" class="btn custom-btn-primary">
+          + Create Drive
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+
 </div>
-</div>
+    </div>
 </body>
 </html>

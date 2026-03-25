@@ -158,15 +158,18 @@ def company_register():
 @login_required(role="company")
 def company_dashboard():
     #when the company logs in its ID is stored in session and fetches that ID so you know which ccomapny is cuttently using the system
-    company_id = session.get("user_id") 
+    company_id = session.get("user_id")
+    if not company_id:
+        return redirect("/login") 
     #it looks in the company table and then provides the row whose company_id matches the logged-in company .first()  is used to return a single object.
     company = Company.query.filter_by(company_id=company_id).first()
     #this looks in the placement drive table and provides all the placement drives posted by the company
-    drives = PlacementDrive.query.filter_by(company_id=company_id).all()
+    drives = PlacementDrive.query.filter(PlacementDrive.company_id == company_id,PlacementDrive.status == "approved", PlacementDrive.application_deadline >= datetime.today().date()).order_by(PlacementDrive.application_deadline.asc()).all()
     #Now here we join two tables and Application.query(starts from the application table and .join(PlacementDrive)) this connect applications with drives and .all() return all the matching records
     applications = (Application.query.join(PlacementDrive).filter(PlacementDrive.company_id == company_id).all())
-    #here the html is rendered and the values on the right side are the values or pytho abjects i fetched from the database and on the left side there are the names HTML will  use to access those.
-    return render_template("company_dash.html", company=company, drives=drives, applications = applications)
+    #here the html is rendered and the values on the right side are the values or python abjects i fetched from the database and on the left side there are the names HTML will  use to access those.
+    active_drives = len(drives)
+    return render_template("company_dash.html", company=company, drives=drives, applications = applications, active_drives=active_drives)
 
 
 #----------------THIS ROUTE LET THE COMPANY CREATE IT'S OWN DRIVES ONLY IF THE COMPANY IS APPROVED---------------
@@ -219,16 +222,47 @@ def approve_application(app_id):
     application.status ="Shortlisted"
     db.session.commit()
     flash("Student shortlisted")
-    return redirect("?company/dashboard")
+    return redirect("/company/dashboard")
 
 @app.route("/company/application/<int:app_id>/reject")
-@login_required(role="comapny")
+@login_required(role="company")
 def reject_application(app_id):
     application = Application.query.get(app_id)
     application.status = "Rejected"
     db.session.commit()
     flash("Application rejected")
     return redirect("/comany/dashboard")
+
+@app.route("/edit/company/details", methods=["GET", "POST"])
+@login_required(role="company")
+def edit_company_details():
+    company_id=session.get("user_id")
+    company = Company.query.get(company_id)
+    if request.method == "POST":
+        company.company_name = request.form.get("company_name")
+        company.hr_name = request.form.get("hr_name")
+        company.email = request.form.get("email")
+        company.website = request.form.get("website") 
+        db.session.commit()
+        return redirect("/company/dashboard")
+    return render_template("edit_company_profile.html",company=company)    
+
+@app.route("/drive/company")
+@login_required(role="company")
+def my_drive():
+    company_id = session.get("user_id")
+    if not company_id:
+        return redirect("/login")
+    company = Company.query.filter_by(company_id=company_id).first()
+    next_url = request.args.get("next")
+    drives = PlacementDrive.query.filter(PlacementDrive.company_id == company_id,PlacementDrive.status == "approved").order_by(PlacementDrive.application_deadline.desc()).all()
+    return render_template("company_drives.html", company=company, drives=drives, next_url=next_url)
+
+@app.route("/company/drive/details/<int:drive_id>")
+@login_required(role="company")
+def company_view_drive(drive_id):
+    drive = PlacementDrive.query.get(drive_id)
+    return render_template("drive_details_company.html", drive = drive)
 
 #<------------------------HERE THE COMPANY DASHBOARD ROUTES ENDS--------------------------------->
 

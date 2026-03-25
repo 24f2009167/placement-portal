@@ -24,7 +24,7 @@
       background: linear-gradient(rgb(107, 128, 162));
     }
     body{
-      background: linear-gradient(540deg,  rgb(28, 23, 37),rgb(147, 107, 162));
+       background: linear-gradient(540deg,   rgb(5, 44, 75),rgb(49, 72, 96));
     }
     .glass-select {
       background: #2a272d;
@@ -145,16 +145,6 @@
 
     <div class="fw-bold">
       {{ drive.job_title }}
-    </div>
-
-    <div>
-      {% if drive.status == "approved" %}
-        <span class="badge bg-success">Approved</span>
-      {% elif drive.status == "rejected" %}
-        <span class="badge bg-danger">Rejected</span>
-      {% elif drive.status == "pending" %}
-        <span class="badge bg-warning text-dark">Pending</span>
-      {% endif %}
     </div>
 
   </a>

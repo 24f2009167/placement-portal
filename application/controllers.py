@@ -264,6 +264,24 @@ def company_view_drive(drive_id):
     drive = PlacementDrive.query.get(drive_id)
     return render_template("drive_details_company.html", drive = drive)
 
+
+@app.route("/application/company")
+@login_required(role="company")
+def all_applications():
+    search = request.args.get("search")
+    status = request.args.get('status')
+    company_id=session.get("user_id")
+    if not company_id:
+        return redirect("/login")
+    applications = Application.query.join(PlacementDrive).join(Student).filter(PlacementDrive.company_id == company_id)
+    if search:
+        applications = applications.filter(Student.name.ilike(f"%{search}%"))
+    if status:
+        applications = applications.filter(Application.status == status)
+
+    applications = applications.all()
+    return render_template("company_application.html", applications=applications, search=search, status=status)
+
 #<------------------------HERE THE COMPANY DASHBOARD ROUTES ENDS--------------------------------->
 
 

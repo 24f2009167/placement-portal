@@ -191,14 +191,28 @@
 
         <!-- status-->
         <div>
-          {% if application.status == "Applied" %}
-            <span class="badge bg-warning text-dark">Applied</span>
-          {% elif application.status == "Shortlisted" %}
-            <span class="badge bg-success">Shortlisted</span>
-          {% elif application == "Rejected" %}
+          {% if application.status == "Shortlisted" %}
+            <span class="badge bg-warning text-dark">Shortlisted</span>
+          {% elif application.status == "Rejected" %}
             <span class="badge bg-danger">Rejected</span>
           {% endif %}
         </div>
+
+        {% if application.status == "Applied" %}
+
+        <div class="d-flex gap-2">
+
+          <form method="POST" action="/company/application/{{ application.application_id }}/shortlist" class="m-0">
+            <button class="btn btn-success btn-sm">Shortlist</button>
+          </form>
+
+          <form method="POST" action="/company/application/{{ application.application_id }}/reject" class="m-0">
+            <button class="btn btn-danger btn-sm">Reject</button>
+          </form>
+
+        </div>
+
+        {% endif %}
 
       </div>
 

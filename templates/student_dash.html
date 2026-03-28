@@ -114,9 +114,17 @@
                 </div>
                </a>
               <div>
-                <!-- status / action -->
-                {% if drive.drive_id in applied_drive_ids %}
+                {% set status = drive_status.get(drive.drive_id) %}
+
+                {% if status == "Applied" %}
                   <span class="badge bg-secondary">Applied</span>
+
+                {% elif status == "Shortlisted" %}
+                  <span class="badge bg-warning text-dark">Shortlisted</span>
+
+                {% elif status == "Rejected" %}
+                  <span class="badge bg-danger">Rejected</span>
+
                 {% else %}
                   <form action="/apply/{{ drive.drive_id }}" method="post" class="m-0">
                     <button class="btn btn-primary btn-sm">Apply</button>

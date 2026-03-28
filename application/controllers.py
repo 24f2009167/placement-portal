@@ -215,23 +215,21 @@ def create_drive():
 
     return render_template("create_drive.html")
 
-@app.route("/company/application/<int:app_id>/shortlist")
+@app.route("/company/application/<int:app_id>/shortlist", methods = ["POST"])
 @login_required(role="company")
 def approve_application(app_id):
-    application = Application.query.get(app_id)
+    application = Application.query.get_or_404(app_id)
     application.status ="Shortlisted"
     db.session.commit()
-    flash("Student shortlisted")
-    return redirect("/company/dashboard")
+    return redirect("/application/company")
 
-@app.route("/company/application/<int:app_id>/reject")
+@app.route("/company/application/<int:app_id>/reject", methods= ["POST"])
 @login_required(role="company")
 def reject_application(app_id):
-    application = Application.query.get(app_id)
+    application = Application.query.get_or_404(app_id)
     application.status = "Rejected"
     db.session.commit()
-    flash("Application rejected")
-    return redirect("/comany/dashboard")
+    return redirect("/application/company")
 
 @app.route("/edit/company/details", methods=["GET", "POST"])
 @login_required(role="company")
@@ -282,6 +280,26 @@ def all_applications():
     applications = applications.all()
     return render_template("company_application.html", applications=applications, search=search, status=status)
 
+@app.route("/all/students/company")
+@login_required(role="company")
+def all_students_company():
+    search = request.args.get("search")
+    query = Student.query
+    if search:
+        query = query.filter(Student.name.ilike(f"%{search}%"))
+
+    students = query.all()
+    return render_template("all_students_company.html", search=search, students=students)
+
+@app.route("/student/details/company/<int:student_id>")
+@login_required(role="compnay")
+def student_details_company(student_id):
+    student = Student.query.get(student_id)
+    next_url = request.args.get("next")
+    return render_template("student_details_company.html", student = student, next_url=next_url)
+
+
+
 #<------------------------HERE THE COMPANY DASHBOARD ROUTES ENDS--------------------------------->
 
 
@@ -299,8 +317,8 @@ def student_dashboard():
     student = Student.query.get(student_id)
     approved_drives = PlacementDrive.query.filter(PlacementDrive.status == "approved", PlacementDrive.application_deadline >= datetime.now()).all()
     applications = Application.query.filter_by(student_id=student_id).all()
-    applied_drive_ids = [app.drive_id for app in applications]
-    return render_template("student_dash.html", drives=approved_drives, applied_drive_ids=applied_drive_ids, applications = applications, student = student)
+    drive_status = {app.drive_id: app.status for app in applications}
+    return render_template("student_dash.html", drives=approved_drives, applications = applications, student = student, drive_status=drive_status)
 
 @app.route("/apply/<int:drive_id>", methods=["POST"])
 @login_required(role="student")

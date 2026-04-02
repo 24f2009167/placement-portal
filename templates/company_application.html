@@ -17,13 +17,13 @@
       background-color: rgb(68, 67, 92);
     }
     .sidebar{
-       background: linear-gradient(180deg, #000000, #051c41c6);
+       background: linear-gradient(180deg, #0000006d, #485b79c6);
     }
     .navbar{
       background: linear-gradient(rgb(107, 128, 162));
     }
     body{
-      background: linear-gradient(540deg,  rgb(5, 44, 75),rgb(49, 72, 96));
+      background: linear-gradient(540deg,  rgb(35, 50, 62));
     }
     .card {
     border-radius: 10px;
@@ -35,7 +35,7 @@
 }
 .list-group-item {
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.522);
+  background: rgba(255, 255, 255, 0.886);
   margin: 5px 10px;
   padding: 8px 10px;
   transition: 0.25s ease;
@@ -126,7 +126,7 @@
           <a href="/application/company" class="nav-link text-white">📄 Applications </a>
         </li>
         <li class="nav-item">
-          <a href="#" class="nav-link text-white">🎓 Students </a>
+          <a href="/all/students/company" class="nav-link text-white">🎓 Students </a>
         </li>
         <li class="nav-item">
           <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
@@ -136,12 +136,12 @@
 
 <div class="col-md-9 col-lg-10 p-4">
 
-    <div class="text-white mb-3" style="font-size: large;">
-      Here are all the applications 
+    <div class="text-white mb-3">
+      <h4>Here are all the applications </h4>
     </div>
 
          <!--This is the search bar-->  
-        <div class="card-body my-4 mx-2">
+        <div class="my-4 ">
           <form method="GET" action="/application/company"
                 class="d-flex flex-wrap gap-3 align-items-center">
 

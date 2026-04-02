@@ -15,32 +15,32 @@
     }
     .sidebar a:hover {
       transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
+      background-color: rgb(118, 140, 158);
     }
     .sidebar{
-       background: linear-gradient(180deg, #000000, #082d51);
+       background: linear-gradient(180deg, #00000088, #39536d);
     }
     .navbar{
-      background: linear-gradient(720deg,  rgb(42, 32, 84),rgb(107, 137, 162));
+      background: linear-gradient(720deg, rgb(58, 85, 107));
     }
     body{
-      background: linear-gradient(538deg, rgb(4, 22, 56));
+      background: linear-gradient(538deg, rgba(64, 93, 122, 0.817));
     }
-    /* .nav-link{
+    .nav-link{
       display: block;
       padding: 12px 15px;
       color: white;
       transition:0.3s;
-    } */
-    /* .nav-link {
+    } 
+    .nav-link {
     transition: all 0.2s ease-in-out;
 }
 
 .nav-link.active {
-    background-color: #0d6efd;
+    background-color: #6880a5;
     color: white !important;
     padding-left: 12px;
-} */
+} 
     .card{
       box-shadow: 0 12px 22px rgba(0, 0, 0, 0.748);
       transition: all 0.25s ease;
@@ -57,14 +57,14 @@
 
     .list-group-item {
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.522);
+  background: rgb(255, 255, 255);
   margin: 5px 10px;
   padding: 10px 14px;
   transition: 0.25s ease;
 }
 
 .list-group-item:hover {
-  background: rgb(255, 255, 255);
+  background: rgba(255, 255, 255, 0.639);
   transform: translateX(4px);
 }
   </style>
@@ -83,7 +83,7 @@
         
 
         <li class="nav-item">
-          <a href="/admin/dashboard" class="nav-link text-white">⚙️ Dashboard</a>
+          <a href="/admin/dashboard" class="nav-link active text-white">⚙️ Dashboard</a>
         </li>
         <li class="nav-item">
           <a href="/all/companies" class="nav-link text-white">🏛️ Companies</a>
@@ -106,43 +106,43 @@
 
     <!-- main content -->
     <div class="col-md-9 col-lg-10 p-4">
-      <nav class="navbar navbar-expand-lg navbar-light  mx-4 rounded-pill shadow-sm">
+      <nav class="navbar navbar-expand-lg navbar-light  mx-1 rounded-pill shadow-sm">
             <div class="container">
-              <a class="portal-title navbar-brand fw-bold fs-4 text-white">Admin Dashboard</a>
+              <a class="portal-title navbar-brand fw-bold fs-4 text-white"><i class="bi bi-person-workspace me-2"></i>Admin Dashboard</a>
 
             </div>
           </nav>
       <!-- info -->
       <div class="row">
-      <div class="card mt-4 mx-3" style="width: 18rem; background-color: rgb(192, 171, 224);">
+      <div class="card mt-4 mx-3" style="width: 18rem; background-color: rgb(255, 255, 255); height: 10rem;">
         <div class="card-body">
-          <div class="card-title "><h5 class="fw-bold">Students</h5></div>
-          <div class="text-center fw-bold">{{ total_students }}</div>
+          <h1 class="fw-bold mt-2">{{ total_students }}</h1>
+          <div class="text-left mt-4"><i class="bi bi-mortarboard-fill me-2"></i>Students</div>
         </div>
       </div> 
-      <div class="card mt-4" style="width: 18rem; background-color: rgb(175, 204, 232);">
+      <div class="card mt-4" style="width: 18rem; background-color: rgb(255, 255, 255); height: 10rem;">
         <div class="card-body">
-          <div class="card-title "><h5 class="fw-bold">Companies</h5></div>
-          <div class="text-center fw-bold">{{ total_companies }}</div>
+          <h1 class="fw-bold mt-2">{{ total_companies }}</h1>
+          <div class="text-left mt-4"><i class="bi bi-buildings-fill me-2"></i>Companies</div>
         </div>
       </div>   
-      <div class="card mt-4 mx-3" style="width: 18rem; background-color: rgb(232, 220, 204);">
+      <div class="card mt-4 mx-3"  style="width: 18rem; background-color: rgb(255, 255, 255); height: 10rem;">
         <div class="card-body">
-          <div class="card-title "><h5 class="fw-bold">Drives</h5></div>
-          <div class="text-center fw-bold">{{ total_drives }}</div>
+          <h1 class="fw-bold mt-2">{{ total_drives }}</h1>
+          <div class="text-left mt-4"><i class="bi bi-briefcase-fill me-2"></i>Drives</div>
         </div>
       </div>  
-      <div class="card mt-4" style="width: 18rem; background-color: rgb(236, 235, 212);">
+      <div class="card mt-4"  style="width: 18rem; background-color: rgb(255, 255, 255); height: 10rem;">
         <div class="card-body">
-          <div class="card-title "><h5 class="fw-bold">Applications</h5></div>
-          <div class="text-center fw-bold">{{total_applications}}</div>
+          <h1 class="fw-bold mt-2">{{total_applications}}</h1>
+          <div class="text-left mt-4"><i class="bi bi-file-earmark-fill me-2"></i>Applications</div>
         </div>
       </div>
       </div>
 
       <!-- companies to be approved -->
       <div class=" glass-card card mb-5 mt-4" id="companies">
-        <div class="fw-bold text-white"><h4>Pending Company Approvals</h4></div>
+        <div class="fw-bold"><h4>Pending Company Approvals</h4></div>
         <div class="list-group-item">
             {% if pending_companies %}
               {% for company in pending_companies %}
@@ -175,7 +175,7 @@
           </div>
       </div>
       <div class=" glass-card card mb-5 mt-4" id="companies">
-        <div class="fw-bold text-white"><h4>Pending Placements Drives</h4></div>
+        <div class="fw-bold"><h4>Pending Placements Drives</h4></div>
         <div class="list-group-item">
             {% if pending_drives %}
             {% for drive in pending_drives %}

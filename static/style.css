@@ -8,9 +8,9 @@
     padding-top: 1.5rem;
     background: linear-gradient(
         449deg,
-        rgba(0,0,0),
-        rgb(89, 104, 169),
-        rgb(0,0,0)
+        rgb(0, 0, 0),
+        rgba(78, 78, 116, 0.795),
+        rgb(0, 0, 0)
     );  
     
 }
@@ -23,8 +23,8 @@
     margin: 0;
 
     background: linear-gradient(
-      rgb(17, 33, 60),
-      rgb(231, 188, 166)
+      rgb(46, 56, 77),
+      rgba(231, 188, 166, 0.932)
   );
 
     box-shadow:
@@ -46,7 +46,7 @@
 
 .navbar {
     background: linear-gradient(
-        rgb(66, 92, 132),
+        rgb(75, 85, 101),
         rgba(239, 229, 219, 0.85)
     ) ;
 

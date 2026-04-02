@@ -271,7 +271,7 @@ def all_applications():
     company_id=session.get("user_id")
     if not company_id:
         return redirect("/login")
-    applications = Application.query.join(PlacementDrive).join(Student).filter(PlacementDrive.company_id == company_id)
+    applications = Application.query.join(PlacementDrive).join(Student).filter(PlacementDrive.company_id == company_id).order_by(PlacementDrive.application_deadline.desc())
     if search:
         applications = applications.filter(Student.name.ilike(f"%{search}%"))
     if status:
@@ -292,7 +292,7 @@ def all_students_company():
     return render_template("all_students_company.html", search=search, students=students)
 
 @app.route("/student/details/company/<int:student_id>")
-@login_required(role="compnay")
+@login_required(role="company")
 def student_details_company(student_id):
     student = Student.query.get(student_id)
     next_url = request.args.get("next")

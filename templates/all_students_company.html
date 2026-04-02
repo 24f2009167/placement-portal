@@ -18,13 +18,13 @@
       background-color: rgb(68, 67, 92);
     }
     .sidebar{
-       background: linear-gradient(180deg, #000000, #082d51);
+       background: linear-gradient(180deg, #0000006d, #485b79c6);
     }
     .navbar{
       background: linear-gradient(720deg,  rgb(42, 32, 84),rgb(107, 137, 162));
     }
     body{
-      background: linear-gradient(538deg, rgb(4, 22, 56),rgb(44, 97, 131));
+      background: linear-gradient(540deg,  rgb(35, 50, 62));
     }
     .glass-input {
       background: #2e2935;
@@ -35,11 +35,11 @@
     }
     .glass-input:focus {
       box-shadow:
-        0 0 10px rgba(96, 165, 250, 0.5),
-        0 0 20px rgba(96, 165, 250, 0.4);
+        0 0 10px rgba(136, 161, 192, 0.913),
+        0 0 20px rgba(89, 110, 135, 0.932);
     }
 .card {
-    background: #e5e7ebb3;
+    background: #b9bdc5b0;
     border-radius: 20px;
     border: none;
 
@@ -49,7 +49,7 @@
 }
 .list-group-item {
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.522);
+  background: rgba(255, 255, 255, 0.826);
   margin: 8px 12px;
   padding: 5px 8px;
   transition: 0.25s ease;
@@ -92,14 +92,12 @@
 
     <!-- main content -->
     <div class="col-md-9 col-lg-10 p-4">
-      <nav class="navbar navbar-expand-lg navbar-light bg-light mx-4 rounded-pill shadow-sm">
-            <div class="container">
-              <a class="portal-title navbar-brand fw-bold text-white fs-4">All Students</a>
-            </div>
-          </nav>
+      <div>
+        <h4 class="text-white mx-1">Here are all the students</h4>
+      </div>
 
         <!--This is the search bar-->  
-        <div class="card-body my-4 mx-2">
+        <div class="my-4 ">
           <form method="GET" action="/all/students/company"
                 class="d-flex flex-wrap gap-3 align-items-center">
 
@@ -133,7 +131,7 @@
 
       <div class="list-group-item">
       
-        <a href="/student/details/{{ student.student_id }}?next={{ request.full_path }}"
+        <a href="/student/details/company/{{ student.student_id }}?next={{ request.full_path }}"
         class="fw-bold text-decoration-none text-dark">
 
         <div class="fw-bold">{{ student.name }}</div>

@@ -18,13 +18,13 @@
       background-color: rgb(68, 67, 92);
     }
     .sidebar{
-       background: linear-gradient(180deg, #000000, #051c41c6);
+       background: linear-gradient(180deg, #22212172, #15274392);
     }
     .navbar{
-      background: linear-gradient(rgb(107, 128, 162));
+      background: linear-gradient(rgba(39, 45, 56, 0.829));
     }
     body{
-      background: linear-gradient(540deg,  rgb(5, 44, 75),rgb(49, 72, 96));
+      background: linear-gradient(540deg,  rgba(63, 85, 103, 0.909));
     }
         .card {
     background: #e5e7eb7e;
@@ -37,16 +37,30 @@
 }
 .list-group-item {
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.522);
+  background: rgb(255, 255, 255);
   margin: 5px 10px;
   padding: 8px 10px;
   transition: 0.25s ease;
 }
 
 .list-group-item:hover {
-  background: rgb(255, 255, 255);
+  background: rgba(255, 255, 255, 0.553);
   transform: translateX(4px);
 }
+    .nav-link{
+      display: block;
+      padding: 12px 15px;
+      color: white;
+      transition:0.3s;
+      border-radius: 15px;
+    } 
+
+.nav-link.active {
+    background-color: #6297eba8;
+    color: white !important;
+    padding-left: 12px;
+    border-radius: 15px;
+} 
   </style>
 </head>
 
@@ -61,7 +75,7 @@
 
       <ul class="nav flex-column gap-2">
         <li class="nav-item">
-          <a href="/student/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
+          <a href="/student/dashboard" class=" nav-link active text-white">⚙️ Dashboard</a>
         </li>
         <li class="nav-item">
           <a href="/student/companies" class=" nav-link text-white">🏛️ Companies</a>
@@ -83,14 +97,25 @@
 
       <!-- Navbar -->
       <nav class="navbar navbar-light bg-light rounded-pill shadow-sm px-4 mb-4">
-        <span class="navbar-brand fw-bold text-white fs-4">Student Dashboard</span>
-        <a href="/student/edit/profile"><i class="bi bi-person"  style="color: white; font-size: xx-large;"></i></a> 
+        <span class="navbar-brand fw-bold text-white fs-4"><i class="bi bi-mortarboard me-2"></i>Student Dashboard</span>
+        <a href="/student/edit/profile" 
+              class="d-flex align-items-center text-decoration-none px-4 py-2 rounded-pill"
+              style="background-color: #6c7fa3; width: fit-content;">
+
+              <i class="bi bi-person-fill me-2" 
+                style="color: white; font-size: 1.5rem;"></i>
+
+              <span style="color: #ffffff; font-weight: 500;">
+                Edit Profile
+              </span>
+
+        </a>
       </nav>
 
       <!-- Welcome -->
-      <div class="mb-4 text-white">
-        <h2>Welcome, {{ student.name }}</h2>
-        <p class="text-white">
+      <div class="mb-4 fw-bold">
+        <h2 class="fw-bold text-white">Welcome, {{ student.name }}</h2>
+        <p class="fw-bold text-white">
           Here are the latest placement opportunities available for you.
         </p>
       </div>
@@ -107,27 +132,35 @@
             {% for drive in drives %}
             <div class="list-group-item">
                <a href="/student/drive/{{ drive.drive_id }}?next={{ request.full_path }}"
-                   class="flex-grow-1 text-decoration-none text-dark">
+                   class="flex-grow-1 text-decoration-none text-dark"><button>View Details</button> </a>
 
-                <div class="fw-bold">
-                   {{ drive.job_title }}
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2"> Job Title: </span> 
+                  <span>{{ drive.job_title }}</span>
                 </div>
-               </a>
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2"> Application Deadline: </span> 
+                  <span>{{ drive.application_deadline }}</span>
+                </div>
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2"> Company: </span> 
+                  <span>{{ drive.company.company_name }}</span>
+                </div>
               <div>
                 {% set status = drive_status.get(drive.drive_id) %}
 
                 {% if status == "Applied" %}
-                  <span class="badge bg-secondary">Applied</span>
+                  <span class="badge bg-secondary mt-2">Applied</span>
 
                 {% elif status == "Shortlisted" %}
-                  <span class="badge bg-warning text-dark">Shortlisted</span>
+                  <span class="badge bg-warning text-dark mt-2">Shortlisted</span>
 
                 {% elif status == "Rejected" %}
-                  <span class="badge bg-danger">Rejected</span>
+                  <span class="badge bg-danger mt-2">Rejected</span>
 
                 {% else %}
                   <form action="/apply/{{ drive.drive_id }}" method="post" class="m-0">
-                    <button class="btn btn-primary btn-sm">Apply</button>
+                    <button class="btn btn-primary btn-sm mt-2">Apply</button>
                   </form>
                 {% endif %}
               </div>

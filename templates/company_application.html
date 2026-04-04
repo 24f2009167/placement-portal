@@ -237,11 +237,11 @@
 
               {% if application.status == "Applied" %}
 
-                <form method="POST" action="/shortlist/{{ application.application_id }}" style="display:inline;">
+                <form method="POST" action="/company/application/{{ application.application_id }}/shortlist" style="display:inline;">
                   <button class="btn btn-warning btn-sm">Shortlist</button>
                 </form>
 
-                <form method="POST" action="/reject/{{ application.application_id }}" style="display:inline;">
+                <form method="POST" action="/company/application/{{ application.application_id }}/reject" style="display:inline;">
                   <button class="btn btn-danger btn-sm">Reject</button>
                 </form>
 

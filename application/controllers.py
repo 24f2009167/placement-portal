@@ -22,6 +22,12 @@ def login():
         if not role:  #if the role is not selected
             flash("Please select a role")
             return redirect("/login")
+        if not email or not password:
+            flash("Email and password are required")
+            return redirect("/login")
+        if len(password) < 6:
+            flash("Password must be at least 6 characters")
+            return redirect("/register/student")
         
         user = None  #when the role is not selected
 
@@ -81,8 +87,8 @@ def login():
         elif role == "company":
             return redirect("/company/dashboard")
         else:
-            return redirect("/admin/dashboard")            
-        
+            return redirect("/admin/dashboard")           
+                
     return render_template("login.html")        
 
 
@@ -114,7 +120,15 @@ def student_register():
         if student_exist:
             flash("Student already registered") #if the student already exist
             return redirect("/register/student")
-        
+        if not phone.isdigit() or len(phone) != 10:
+            flash("Invalid phone number")
+            return redirect("/register/student")
+        try:
+            cgpa = float(cgpa)
+        except:
+            flash("Invalid CGPA")
+            return redirect("/register/student")
+                
         student = Student(name=name, email=email,  password=generate_password_hash(password), phone=phone, branch=branch, year=int(year), cgpa=float(cgpa), is_active=True)#else create a new student object and generate hashed password and year is converted to integer and cgpa is converted to float.
         db.session.add(student)#add the student to the database 
         db.session.commit()#permanently save that
@@ -137,6 +151,15 @@ def company_register():
 
         if not company_name or not email or not password or not hr_name or not website:
             flash("All fields are mandatory")
+            return redirect("/register/company")
+        if len(password) < 6:
+            flash("Password must be at least 6 characters")
+            return redirect("/register/company")
+        if not website.startswith("http"):
+            flash("Enter a valid website URL")
+            return redirect("/register/company")
+        if len(hr_name) < 2:
+            flash("Enter a valid HR name")
             return redirect("/register/company")
         
         company_exist = Company.query.filter_by(email=email).first()

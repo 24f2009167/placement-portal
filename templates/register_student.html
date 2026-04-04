@@ -211,23 +211,31 @@
         <div class="mb-2">
           <span class="input-icon">👤</span>
             <label for="name" class="form-label fw-bold my-2" style="color: #ffffff;">Student Name</label>
-            <input type="text" class="form-control"  name="name" placeholder="Student Name">
+            <input type="text" name="name" class="form-control"
+              placeholder="Enter your name"
+              required minlength="2" maxlength="50">
         </div>
         <div class="mb-2">
           <span class="input-icon">✉️</span>
             <label for="name" class="form-label fw-bold" style="color: #ffffff;">Email</label>
-            <input type="email" class="form-control"  name="email"  placeholder="Email">
+            <input type="email" name="email" class="form-control"
+              placeholder="Enter your email"
+            required>
           </div>
           <div class="mb-2">
             <span class="input-icon">🔒</span>
             <label for="name" class="form-label fw-bold" style="color: #ffffff;">Password</label>
-            <input type="password" class="form-control"  name="password"  placeholder="Create a Password">
+          <input type="password" name="password" class="form-control"
+              placeholder="Enter password"
+              required minlength="6">  
           </div>
           <div class="row">
           <div class="col-md-6 mb-2">
             <span class="input-icon">☎️</span>
             <label class="form-label fw-bold" style="color: #ffffff;">Phone</label>
-            <input type="number" class="form-control" name="phone" required  placeholder="Phone Number">
+            <input type="tel" name="phone" class="form-control"
+              placeholder="Enter phone number"
+              pattern="[0-9]{10}" required>
           </div>
           <div class="col-md-6 mb-2">
             <label class="form-label fw-bold" style="color: #ffffff;">Branch</label>
@@ -237,7 +245,9 @@
           <div class="row">
           <div class="col-md-6 mb-2">
             <label class="form-label fw-bold" style="color: #ffffff;">CGPA</label>
-            <input type="number" step="0.01" class="form-control" name="cgpa" required  placeholder="CGPA">
+            <input type="number" name="cgpa" class="form-control"
+              placeholder="Enter CGPA"
+              step="0.01" min="0" max="10" required> 
           </div>
           <div class="col-md-6 mb-2">
             <label class="form-label fw-bold" style="color: #ffffff;">Year</label>

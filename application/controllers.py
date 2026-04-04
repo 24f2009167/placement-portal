@@ -997,3 +997,220 @@ def salary_chart():
     return send_file(img, mimetype='image/png')
     
 
+# ------------Api's first student Api's-------------
+
+from flask import jsonify
+@app.route("/api/students", methods=["GET"])
+def api_get_students():
+    students = Student.query.all()
+
+    result = []
+    for s in students:
+        result.append({
+            "id": s.student_id,
+            "name": s.name,
+            "email": s.email,
+            "phone": s.phone,
+            "branch": s.branch,
+            "year": s.year,
+            "cgpa": s.cgpa,
+            "is_active": s.is_active
+        })
+    return jsonify(result)    
+
+@app.route("/api/students/<int:id>", methods=["GET"])
+def api_get_student(id):
+    student = Student.query.get_or_404(id)
+
+    return jsonify({
+        "id": student.student_id,
+        "name": student.name,
+        "email": student.email,
+        "cgpa": student.cgpa,
+        "branch": student.branch,
+        "year": student.year
+    })
+
+@app.route("/api/students", methods=["POST"])
+def api_create_student():
+    data = request.get_json()
+
+    student = Student(
+        name=data.get("name"),
+        email=data.get("email"),
+        password=generate_password_hash(data.get("password")),
+        phone=data.get("phone"),
+        branch=data.get("branch"),
+        year=data.get("year"),
+        cgpa=data.get("cgpa"),
+        is_active=True
+    )
+
+    db.session.add(student)
+    db.session.commit()
+
+    return jsonify({"message": "Student created successfully"}), 201
+
+@app.route("/api/students/<int:id>", methods=["PUT"])
+def api_update_student(id):
+    student = Student.query.get_or_404(id)
+    data = request.get_json()
+
+    student.name = data.get("name", student.name)
+    student.email = data.get("email", student.email)
+    student.phone = data.get("phone", student.phone)
+    student.branch = data.get("branch", student.branch)
+    student.year = data.get("year", student.year)
+    student.cgpa = data.get("cgpa", student.cgpa)
+
+    db.session.commit()
+
+    return jsonify({"message": "Student updated successfully"})
+
+@app.route("/api/students/<int:id>", methods=["DELETE"])
+def api_delete_student(id):
+    student = Student.query.get_or_404(id)
+
+    db.session.delete(student)
+    db.session.commit()
+
+    return jsonify({"message": "Student deleted successfully"})
+
+#----------Now companies--------------
+
+@app.route("/api/companies", methods=["GET"])
+def api_get_companies():
+    companies = Company.query.all()
+
+    result = []
+    for c in companies:
+        result.append({
+            "id": c.company_id,
+            "name": c.company_name,
+            "email": c.email,
+            "hr_name": c.hr_name,
+            "website": c.website,
+            "status": c.approval_status,
+            "blacklisted": c.is_blacklisted
+        })
+
+    return jsonify(result)
+
+@app.route("/api/companies/<int:id>", methods=["GET"])
+def api_get_company(id):
+    c = Company.query.get_or_404(id)
+
+    return jsonify({
+        "id": c.company_id,
+        "name": c.company_name,
+        "email": c.email,
+        "hr_name": c.hr_name,
+        "website": c.website,
+        "status": c.approval_status,
+        "blacklisted": c.is_blacklisted
+    })
+
+@app.route("/api/companies", methods=["POST"])
+def api_create_company():
+    data = request.get_json()
+
+    company = Company(
+        company_name=data.get("company_name"),
+        email=data.get("email"),
+        password=generate_password_hash(data.get("password")),
+        hr_name=data.get("hr_name"),
+        website=data.get("website"),
+        approval_status="pending"
+    )
+
+    db.session.add(company)
+    db.session.commit()
+
+    return jsonify({"message": "Company created"}), 201
+
+@app.route("/api/companies/<int:id>", methods=["PUT"])
+def api_update_company(id):
+    company = Company.query.get_or_404(id)
+    data = request.get_json()
+
+    company.company_name = data.get("company_name", company.company_name)
+    company.email = data.get("email", company.email)
+    company.hr_name = data.get("hr_name", company.hr_name)
+    company.website = data.get("website", company.website)
+
+    db.session.commit()
+
+    return jsonify({"message": "Company updated"})
+
+@app.route("/api/companies/<int:id>", methods=["DELETE"])
+def api_delete_company(id):
+    company = Company.query.get_or_404(id)
+
+    db.session.delete(company)
+    db.session.commit()
+
+    return jsonify({"message": "Company deleted"})
+
+#-----------now application apis-----------
+@app.route("/api/applications", methods=["GET"])
+def api_get_applications():
+    apps = Application.query.all()
+
+    result = []
+    for a in apps:
+        result.append({
+            "id": a.application_id,
+            "student_id": a.student_id,
+            "drive_id": a.drive_id,
+            "status": a.status,
+            "applied_on": str(a.applied_on)
+        })
+
+    return jsonify(result)
+
+@app.route("/api/applications/<int:id>", methods=["GET"])
+def api_get_application(id):
+    a = Application.query.get_or_404(id)
+
+    return jsonify({
+        "id": a.application_id,
+        "student_id": a.student_id,
+        "drive_id": a.drive_id,
+        "status": a.status,
+        "applied_on": str(a.applied_on)
+    })
+
+@app.route("/api/applications", methods=["POST"])
+def api_create_application():
+    data = request.get_json()
+
+    app_obj = Application(
+        student_id=data.get("student_id"),
+        drive_id=data.get("drive_id"),
+        status="Applied"
+    )
+
+    db.session.add(app_obj)
+    db.session.commit()
+
+    return jsonify({"message": "Application created"}), 201
+
+@app.route("/api/applications/<int:id>", methods=["PUT"])
+def api_update_application(id):
+    app_obj = Application.query.get_or_404(id)
+    data = request.get_json()
+
+    app_obj.status = data.get("status", app_obj.status)
+
+    db.session.commit()
+
+    return jsonify({"message": "Application updated"})
+
+@app.route("/api/applications/<int:id>", methods=["DELETE"])
+def api_delete_application(id):
+    app_obj = Application.query.get_or_404(id)
+
+    db.session.delete(app_obj)
+    db.session.commit()
+
+    return jsonify({"message": "Application deleted"})

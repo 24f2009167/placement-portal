@@ -25,9 +25,6 @@ def login():
         if not email or not password:
             flash("Email and password are required")
             return redirect("/login")
-        if len(password) < 6:
-            flash("Password must be at least 6 characters")
-            return redirect("/register/student")
         
         user = None  #when the role is not selected
 

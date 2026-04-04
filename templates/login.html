@@ -126,36 +126,62 @@
   justify-content: space-between;
   align-items: center;
   min-height: calc(100vh - 120px);
-  padding: 0px 60px;
-  gap: 60px;
+  padding: 20px 60px;
+  gap: 40px;
+}
+@media (max-width: 768px) {
+  .content-wrapper {
+    flex-direction: column;
+    padding: 20px;
+    gap: 30px;
+    display: flex;
+  }
+
+  .left-content {
+    width: 100%;
+    text-align: center;
+  }
+  #form-body {
+    width: 100%;
+    max-width: 400px;
+  }
+}
+@media (max-width: 768px) {
+  .left-content h1 {
+    font-size: 2rem;
+  }
+
+  .left-content p {
+    margin-top: 20px;
+  }
 }
   </style>
 </head>
 <body>   
   <div id="main">
         <nav class="navbar navbar-expand-lg navbar-light bg-light mx-4 rounded-pill shadow-sm">
-            <div class="container">
-              
+  <div class="container">
 
-              <a class="portal-title navbar-brand fw-bold fs-4">Placement Portal</a>
+    <a class="navbar-brand fw-bold fs-4">Placement Portal</a>
 
+    <!-- ADD THIS -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-              <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ms-auto">
-                  
-                  <li class="nav-item">
-                    <a class="nav-link fw-bold" href="/register/student">Student Register</a>
-                  </li>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link fw-bold" href="/register/student">Student Register</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-bold" href="/register/company">Company Register</a>
+        </li>
+      </ul>
+    </div>
 
-                  <li class="nav-item">
-                    <a class="nav-link fw-bold" href="/register/company">Company Register</a>
-                  </li>
-
-                </ul>
-              </div>
-
-            </div>
-          </nav>
+  </div>
+</nav>
 
     <div class="content-wrapper">     
       <div class="left-content">

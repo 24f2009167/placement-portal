@@ -12,18 +12,22 @@
     border: 2px solid black;
     position: relative;
     min-height: 100vh; 
-       background: linear-gradient(
-        525deg,
+    background: linear-gradient(
+        449deg,
         rgb(0, 0, 0),
-        rgb(128, 128, 201)
-    ); 
+        rgba(78, 78, 116, 0.795),
+        rgb(0, 0, 0)
+    );  
 }
 #form-body {
-    width: 550px;
-    height: 715px;
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     /* margin: auto; */
     margin-top: 2vh;
-    padding: 16px; 
+    padding: 20px;
     border-radius: 16px;
     border: none;
     background: linear-gradient(
@@ -134,6 +138,31 @@
   padding: 0px 60px;
   gap: 60px;
 }
+@media (max-width: 768px) {
+  .content-wrapper {
+    flex-direction: column;
+    padding: 20px;
+    gap: 30px;
+  }
+
+  .left-content {
+    width: 100%;
+    text-align: center;
+  }
+
+  #form-body {
+    width: 100%;
+  }
+}
+@media (max-width: 768px) {
+  .left-content h1 {
+    font-size: 2rem;
+  }
+
+  .left-content p {
+    margin-top: 20px;
+  }
+}
 .input-group-custom select {
   width: 100%;
   padding: 14px 16px 14px 46px;
@@ -201,7 +230,7 @@
           <li>✔ Students - Apply to verified placement drives</li>
         </ul>
       </div>
-      <div id="form-body" class="mx-4">
+      <div id="form-body" class="mx-2 mx-md-4">
         <div class="text-center">
           <h1 class="fw-bold" style="color: #ffffff;">Welcome!</h1>
           <h5 class="fw-bold" style="color: #ffffff;">Please Register</h5>

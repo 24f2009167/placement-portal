@@ -73,16 +73,18 @@
       padding: 12px 15px;
       color: white;
       transition:0.3s;
+      border-radius: 15px;
     } 
     .nav-link {
     transition: all 0.2s ease-in-out;
 }
 
 .nav-link.active {
-    background-color: #6880a5;
+    background-color: #607aa0;
     color: white !important;
     padding-left: 12px;
 } 
+
   </style>
 </head>
 
@@ -159,41 +161,76 @@
 <!-- companies list -->
 <div class="card mt-4">
   <div class="card-header fw-bold">
-    Companies
+     <i class="bi bi-buildings me-1"></i>Companies
   </div>
 
   <div class="list-group list-group-flush">
 
-    {% if companies %}
-      {% for company in companies %}
-<div class="list-group-item">
-  <a href="/admin/company/{{ company.company_id }}?next={{request.full_path}}"
-     class="d-flex justify-content-between align-items-center text-decoration-none text-dark p-3 rounded-3">
+{% if companies %}
+  {% for company in companies %}
 
-    <div class="fw-bold">
-      {{ company.company_name }}
-    </div>
+  <div class="list-group-item p-3 rounded-3">
 
-    <div>
-      {% if company.is_blacklisted %}
-        <span class="badge bg-dark">Blacklisted</span>
-      {% elif company.approval_status == "approved" %}
-        <span class="badge bg-success">Approved</span>
-      {% elif company.approval_status == "rejected" %}
-        <span class="badge bg-danger">Rejected</span>
-      {% elif company.approval_status == "pending" %}
-        <span class="badge bg-danger">Pending</span>
-      {% endif %}
-    </div>
+    <div class="d-flex justify-content-between align-items-center">
 
-  </a>
-</div>
-      {% endfor %}
-    {% else %}
-      <div class="list-group-item text-center text-muted">
-        No companies found
+      <!-- LEFT SIDE -->
+      <div class="d-flex flex-column gap-2">
+
+        <!-- Top row -->
+        <div class="d-flex align-items-center gap-2">
+
+          <div class="fw-bold">
+            <i class="bi bi-buildings me-1"></i>{{ company.company_name }}
+          </div>
+
+          {% if company.is_blacklisted %}
+            <span class="badge rounded-pill border border-dark text-dark px-3 py-2">Blacklisted</span>
+
+          {% elif company.approval_status == "approved" %}
+            <span class="badge rounded-pill border border-success text-success px-3 py-2">Approved</span>
+
+          {% elif company.approval_status == "pending" %}
+            <span class="badge rounded-pill border border-warning text-warning px-3 py-2">Pending</span>
+          {% elif company.approval_status == "rejected" %}
+            <span class="badge rounded-pill border border-danger text-danger px-3 py-2">Rejected</span>
+          {% endif %}
+
+        </div>
+
+        <!-- Bottom row -->
+        <div class="d-flex gap-1 text-muted small">
+
+          <span>
+            <i class="bi bi-envelope me-1"></i>
+            {{ company.email or "N/A" }} |
+          </span>
+
+          <span>
+            <i class="bi bi-geo-alt"></i>
+            {{ company.location or "Remote" }}
+          </span>
+
+        </div>
+
       </div>
-    {% endif %}
+
+      <!-- RIGHT SIDE -->
+      <a href="/admin/company/{{ company.company_id }}?next={{request.full_path}}"
+         class="btn btn-dark rounded-pill px-3">
+        View Details <i class="bi bi-box-arrow-up-right ms-1"></i>
+      </a>
+
+    </div>
+
+  </div>
+
+  {% endfor %}
+{% else %}
+  <div class="list-group-item text-center text-muted">
+    No Companies found
+  </div>
+{% endif %}
+
 
   </div>
 </div>

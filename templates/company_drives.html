@@ -43,6 +43,21 @@
   padding: 8px 10px;
   transition: 0.25s ease;
 }
+    .nav-link{
+      display: block;
+      padding: 12px 15px;
+      color: white;
+      transition:0.3s;
+      border-radius: 15px;
+    } 
+    .nav-link {
+    transition: all 0.2s ease-in-out;
+}
+.nav-link.active {
+    background-color:#536f9a;
+    color: white !important;
+    padding-left: 12px;
+} 
 
   </style>
 </head>
@@ -59,7 +74,7 @@
           <a href="/company/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
         </li>
         <li class="nav-item">
-          <a href="/drive/company" class=" nav-link text-white">💼 Drives</a>
+          <a href="/drive/company" class=" nav-link active text-white">💼 Drives</a>
         </li>
         <li class="nav-item">
           <a href="/application/company" class="nav-link text-white">📄 Applications </a>

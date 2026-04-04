@@ -68,6 +68,22 @@
   background: rgba(255, 255, 255, 0.584);
   transform: translateX(4px);
 }
+    .nav-link{
+      display: block;
+      padding: 12px 15px;
+      color: white;
+      transition:0.3s;
+      border-radius: 15px;
+    } 
+    .nav-link {
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-link.active {
+    background-color: #607aa0;
+    color: white !important;
+    padding-left: 12px;
+} 
   </style>
 </head>
 
@@ -91,7 +107,7 @@
           <a href="/all/drives" class="nav-link text-white">💼 Drives</a>
         </li>
         <li class="nav-item">
-          <a href="#all applications" class="nav-link text-white">📄 Applications</a>
+          <a href="/all/applications" class="nav-link active text-white">📄 Applications</a>
         </li>
         <li class="nav-item">
           <a href="/all/students" class="nav-link text-white">🎓 Students</a>
@@ -129,6 +145,7 @@
               <option value="Applied" {%if status == "Applied" %}selected{%endif%}>Applied</option>
               <option value="Shortlisted"{%if status == "shortlisted"%}selected{%endif%}>Shortlisted</option>
               <option value="Rejected"{% if status == "rejected" %}selected{%endif%}>Rejected</option>
+              <option value="Placed"{% if status == "Placed" %}selected{%endif%}>Placed</option>
             </select>
 
             <!-- submit -->
@@ -139,53 +156,86 @@
           </form>
       </div>
 
-
 <!-- Applications list -->
-<div class="card mt-4">
-  <div class="card-header fw-bold">
-    Applications
+<div class="row mt-4">
+
+  <!-- LEFT: Chart -->
+  <div class="col-md-6 d-flex">
+
+    <div class="card p-3 w-100">
+
+      <h5 class="fw-bold text-center mb-3">
+        Application Status
+      </h5>
+
+      <div class="d-flex justify-content-center align-items-center h-100">
+        <img src="/admin/chart/applications"
+             style="width: 100%; height: auto;">
+      </div>
+
+    </div>
+
   </div>
 
-  <div class="list-group list-group-flush">
+  <!-- RIGHT: Applications -->
+  <div class="col-md-6 d-flex">
 
-    {% if applications %}
-      {% for application in applications %}
+    <div class="card w-100">
 
-      <div class="list-group-item d-flex justify-content-between align-items-center">
+      <div class="card-header fw-bold">
+        Applications
+      </div>
 
-        <!-- -->
-        <div>
-            <div class="fw-bold">
-              {{application.student.name}} 
+      <div class="list-group list-group-flush"
+           style="max-height: 500px; overflow-y: auto;">
+
+        {% if applications %}
+          {% for application in applications %}
+
+          <div class="list-group-item p-3 rounded-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+              <div>
+                <div class="fw-bold">
+                  {{ application.student.name }}
+                </div>
+
+                <div class="text-muted small mt-1">
+                  {{ application.drive.job_title }} |
+                  {{ application.drive.company.company_name }}
+                </div>
+              </div>
+
+              <div>
+                {% if application.status == "Shortlisted" %}
+                  <span class="badge bg-warning text-dark">Shortlisted</span>
+                {% elif application.status == "Rejected" %}
+                  <span class="badge bg-danger">Rejected</span>
+                {% elif application.status == "Placed" %}
+                  <span class="badge bg-success">Placed</span>
+                {% else %}
+                  <span class="badge bg-secondary">Applied</span>
+                {% endif %}
+              </div>
+
             </div>
-            <small class="text-muted">
-                {{application.drive.job_title}} |
-                {{application.drive.company.company_name}}
-            </small>
-        </div>
 
-        <!-- status-->
-        <div>
-          {% if application.status == "Applied" %}
-            <span class="badge bg-warning text-dark">Applied</span>
-          {% elif application.status == "Shortlisted" %}
-            <span class="badge bg-success">Shortlisted</span>
-          {% elif application.status == "Rejected" %}
-            <span class="badge bg-danger">Rejected</span>
-          {% endif %}
-        </div>
+          </div>
+
+          {% endfor %}
+        {% else %}
+          <div class="list-group-item text-center text-muted">
+            No applications found
+          </div>
+        {% endif %}
 
       </div>
 
-      {% endfor %}
-    {% else %}
-      <div class="list-group-item text-center text-muted">
-        No applications found
-      </div>
-    {% endif %}
+    </div>
 
   </div>
-</div>
+
 </div>
 </body>
 </html>

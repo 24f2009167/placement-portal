@@ -27,8 +27,8 @@
        background: linear-gradient(540deg,  rgba(63, 85, 103, 0.909));
     }
     .glass-select {
-       background: #3b3642b0;
-      color: white; 
+      background: #ffffff;
+      color: rgb(0, 0, 0); 
       width: 100%;
       padding: 10px 15px;
       font-size: 16px;
@@ -123,21 +123,33 @@
         <!--This is the search bar-->  
         <div class="card-body my-4 mx-1">
           <form method="GET" action="/student/drives"
-                class="d-flex flex-wrap gap-3 align-items-center">
+                  class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+
 
             <!-- input -->
-            <input
-              type="text"
-              name="search"
-              class="glass-input"
-              placeholder="Search drive by name"
-              style="max-width: 300px;"
-            >
+              <div class="d-flex gap-2 align-items-center">
+              <input
+                type="text"
+                name="search"
+                class="glass-input"
+                placeholder="Search drive by name"
+                style="max-width: 300px;"
+                value="{{ search if search else '' }}"
+              >
             <!-- submit -->
             <button type="submit" class="btn btn-success">
               Search
             </button>
-
+            </div>
+            <div>
+            <div class="fw-bold text-white">Filter by deadline:-
+            <select name="filter" class="glass-select w-auto" onchange="this.form.submit()">
+                <option value="" {% if not filter %}selected{% endif %}>All</option>
+                <option value="soon" {% if filter == 'soon' %}selected{% endif %}>Closing Soon</option>
+                <option value="latest" {% if filter == 'latest' %}selected{% endif %}>Latest</option>
+              </select>
+              </div>
+            </div>  
           </form>
       </div>
 
@@ -145,33 +157,65 @@
 <!-- companies list -->
 <div class="card mt-4">
   <div class="card-header fw-bold">
-   Drives
+    <i class="bi bi-briefcase me-1"></i>Drives
   </div>
 
   <div class="list-group list-group-flush">
 
     {% if drives %}
       {% for drive in drives %}
- <div class="list-group-item">
-  <a href="/student/drive/details/{{ drive.drive_id }}?next={{request.full_path}}"
-     class="d-flex justify-content-between align-items-center text-decoration-none text-dark p-3 rounded-3">
 
-    <div class="fw-bold">
-      {{ drive.job_title }}
-    </div>
+      <div class="list-group-item p-3 rounded-3">
 
-  </a>
-</div>
+        <div class="d-flex justify-content-between align-items-center">
+
+          <!-- LEFT -->
+          <div class="d-flex flex-column gap-2">
+            <div class="fw-bold">
+              <i class="bi bi-rocket-takeoff me-1"></i>{{ drive.job_title }}
+            </div>
+
+            <div class="d-flex gap-3 text-muted small">
+              <span>
+                <i class="bi bi-cash-stack me-1"></i>
+                {{ drive.salary }} |
+              </span>
+
+              <span>
+                <i class="bi bi-calendar-event me-1"></i>
+                {{ drive.application_deadline }} |
+              </span>
+              <span>
+                <i class="bi bi-buildings me-1"></i>
+                {{drive.company.company_name}}
+              </span>
+            </div>
+
+          </div>
+          <a href="/student/drive/details/{{ drive.drive_id }}?next={{request.full_path}}"
+               class="btn btn-dark rounded-pill px-3">
+              View Details<i class="bi bi-box-arrow-up-right ms-2"></i>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
 
       {% endfor %}
     {% else %}
       <div class="list-group-item text-center text-muted">
         No Drive found
       </div>
-    {% endif %}
-
+    {% endif %}            
   </div>
 </div>
 </div>
 </body>
 </html>
+
+
+
+
+
+

@@ -84,6 +84,21 @@
 .custom-btn-primary:hover {
   opacity: 0.9;
 }
+    .nav-link{
+      display: block;
+      padding: 12px 15px;
+      color: white;
+      transition:0.3s;
+      border-radius: 15px;
+    } 
+    .nav-link {
+    transition: all 0.2s ease-in-out;
+}
+.nav-link.active {
+    background-color: #536f9a;
+    color: white !important;
+    padding-left: 12px;
+} 
   </style>
 </head>
 <body>
@@ -96,7 +111,7 @@
 
       <ul class="nav flex-column gap-2">
         <li class="nav-item">
-          <a href="/company/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
+          <a href="/company/dashboard" class=" nav-link active text-white">⚙️ Dashboard</a>
         </li>
         <li class="nav-item">
           <a href="/drive/company" class=" nav-link text-white">💼 Drives</a>

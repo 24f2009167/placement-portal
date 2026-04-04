@@ -1,12 +1,16 @@
 from application.utils import login_required
-from flask import Flask, render_template,redirect,request, session, flash, send_from_directory, abort
+from flask import Flask, render_template,redirect,request, session, flash, send_from_directory, abort, send_file
 from flask import current_app as app #it refers to the app object created
 from .models import * # both resides in same folder
 from application.database import db
-from datetime import datetime
+from datetime import datetime,timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import os
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import io
 #this is my login route:
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -28,7 +32,7 @@ def login():
                 flash("Student not found")
                 return redirect("/login")
             if not user.is_active:
-                flash("Student account is deactivated")
+                flash("Your account is deactivated by admin.")
                 return redirect("/login")
             
         elif role == "company": #if the role selected is company
@@ -298,6 +302,54 @@ def student_details_company(student_id):
     next_url = request.args.get("next")
     return render_template("student_details_company.html", student = student, next_url=next_url)
 
+@app.route("/mark_placed/<int:application_id>", methods=["POST"])
+@login_required(role="company")
+def mark_placed(application_id):
+
+    application = Application.query.get(application_id)
+
+    # prevent duplicate (extra safety, even though DB handles it)
+    existing = Placement.query.filter_by(
+        student_id=application.student_id,
+        drive_id=application.drive_id
+    ).first()
+
+    if existing:
+        return redirect(request.referrer)
+
+    placement = Placement(
+        student_id=application.student_id,
+        drive_id=application.drive_id
+    )
+
+    db.session.add(placement)
+    application.status = "Placed"
+
+    db.session.commit()
+
+    return redirect(request.referrer)
+
+@app.route("/api/company/chart")
+@login_required(role="company")
+def company_chart_data():
+
+    company_id = session.get("user_id")
+
+    drives = PlacementDrive.query.filter_by(company_id=company_id).all()
+
+    labels = []
+    values = []
+
+    for drive in drives:
+        count = Application.query.filter_by(drive_id=drive.drive_id).count()
+
+        labels.append(drive.job_title[:10])
+        values.append(count)
+
+    return {
+        "labels": labels,
+        "values": values
+    }
 
 
 #<------------------------HERE THE COMPANY DASHBOARD ROUTES ENDS--------------------------------->
@@ -367,6 +419,16 @@ def view_all_drive_student(drive_id):
         drive=drive,
         next_url=next_url
     )
+@app.route("/student/company/<int:company_id>")
+@login_required(role="student")
+def view_company_student(company_id):
+    company = Company.query.get(company_id)
+    if not company:
+        flash("Company not found")
+        return redirect("/admin/dashboard")
+    next_url = request.args.get("next")
+    
+    return render_template("company_details_student.html", company = company, next_url=next_url)
 
 @app.route("/student/companies")
 @login_required(role="student")
@@ -398,6 +460,10 @@ def student_companies():
 @login_required(role="student")
 def student_drives():
     search = request.args.get("search")
+    filter_type = request.args.get("filter")
+
+    today = datetime.now().date()
+    soon_limit = today + timedelta(days=3)
     query = PlacementDrive.query  # ← start ONE query
     # status filter
     query = query.filter(
@@ -409,11 +475,23 @@ def student_drives():
         query = query.filter(
             PlacementDrive.job_title.ilike(f"%{search}%")
         )
+    if filter_type == "soon":
+        query = query.filter(
+            PlacementDrive.application_deadline <= soon_limit
+        ).order_by(PlacementDrive.application_deadline.asc())
+
+    elif filter_type == "latest":
+        query = query.order_by(PlacementDrive.application_deadline.desc())
+
+    else:
+        query = query.order_by(PlacementDrive.application_deadline.asc())
+
     drives = query.all()   # ← execute ONCE
     return render_template(
         "student_drives.html",
         drives=drives,
-        search=search
+        search=search,
+        filter=filter_type
     )
 
 @app.route("/student/drive/details/<int:drive_id>")
@@ -477,6 +555,47 @@ def edit_student_profile():
         return redirect("/student/dashboard")
     
     return render_template("edit_profile_student.html", student=student)
+
+@app.route("/resume/student/<int:student_id>")
+@login_required()
+def view_resume(student_id):
+    student = Student.query.get(student_id)
+
+    if not student.resume:
+        abort(404)
+
+    role = session.get("role")
+
+    # Access control
+    if role not in ["admin", "company", "student"]:
+        abort(403)
+
+    # Optional: student can only view their own
+    if role == "student" and session.get("user_id") != student_id:
+        abort(403)
+
+    return send_from_directory(app.config['UPLOAD_FOLDER'], student.resume)
+
+@app.route("/api/student/chart")
+@login_required(role="student")
+def student_chart_data():
+
+    student_id = session.get("user_id")
+
+    statuses = ["Applied", "Shortlisted", "Rejected", "Placed"]
+    values = []
+
+    for status in statuses:
+        count = Application.query.filter_by(
+            student_id=student_id,
+            status=status
+        ).count()
+        values.append(count)
+
+    return {
+        "labels": statuses,
+        "values": values
+    }
 
 
 #<-------------------------HERE MY STUDENT DASHBOARDS'S ROUTES ENDS---------------------->
@@ -675,9 +794,14 @@ def admin_applications():
 @login_required(role="admin")
 def all_students():
     search = request.args.get("search")
+    status = request.args.get("status")
     query = Student.query
     if search:
         query = query.filter(Student.name.ilike(f"%{search}%"))
+    if status == "active":
+        query = query.filter(Student.is_active == True)
+    elif status == "inactive":
+        query = query.filter(Student.is_active == False)    
 
     students = query.all()
     return render_template("all_students.html", search=search, students=students)    
@@ -701,7 +825,152 @@ def view_student(student_id):
 #         app.config["UPLOAD_FOLDER"],
 #         student.resume
 #     )
+@app.route("/admin/company/blacklist/<int:company_id>", methods=["POST"])
+@login_required(role="admin")
+def blacklist_company(company_id):
+    company = Company.query.get(company_id)
+    company.approval_status = "blacklisted"
+    company.is_blacklisted = True
+    db.session.commit()
 
-        
+    flash(f"{company.company_name} is now blacklisted", "danger")
+    next_url = request.args.get("next")
+    return redirect(next_url or request.referrer or "/admin/dashboard") 
+
+@app.route("/admin/student/<int:student_id>/deactivate", methods=["POST"])
+@login_required(role="admin")
+def deactivate_student(student_id):
+
+    student = Student.query.get_or_404(student_id)
+
+    student.is_active = False
+    db.session.commit()
+
+    flash("Student has been deactivated.")
+
+    next_url = request.args.get("next")
+    return redirect(next_url or "/all/students")
+
+@app.route("/admin/student/<int:student_id>/activate", methods=["POST"])
+@login_required(role="admin")
+def activate_student(student_id):
+
+    student = Student.query.get_or_404(student_id)
+
+    student.is_active = True
+    db.session.commit()
+
+    flash("Student has been reactivated.")
+
+    next_url = request.args.get("next")
+    return redirect(next_url or "/all/students")
+
+@app.route("/admin/chart/applications")
+@login_required(role="admin")
+def application_chart():
+
+    statuses = ["Applied", "Shortlisted", "Placed", "Rejected"]
+
+    values = []
+    labels = []
+
+    for status in statuses:
+        count = Application.query.filter_by(status=status).count()
+        if count > 0:
+            values.append(count)
+            labels.append(status)
+
+    plt.figure(figsize=(6,6))
+    if values:
+         plt.pie(values, labels=labels, autopct='%1.1f%%')
+    else:
+        plt.text(0.5, 0.5, "No Data", ha='center')
+
+    plt.title("Application Status Distribution")
+
+    img = io.BytesIO()
+    plt.savefig(img, format='png')
+    img.seek(0)
+    plt.close()
+
+    return send_file(img, mimetype='image/png')
+
+@app.route("/admin/chart/drives")
+@login_required(role="admin")
+def drive_chart():
+
+    statuses = ["approved", "pending", "rejected"]
+
+    values = []
+    labels = []
+
+    for status in statuses:
+        count = PlacementDrive.query.filter_by(status=status).count()
+        if count > 0:
+            values.append(count)
+            labels.append(status.capitalize())
+
+    plt.figure(figsize=(6,6))
+
+    if values:
+        plt.pie(values, labels=labels, autopct='%1.1f%%',
+                colors=['green', 'orange', 'red'])
+    else:
+        plt.text(0.5, 0.5, "No Data", ha='center')
+
+    plt.title("Drive Status Distribution")
+
+    img = io.BytesIO()
+    plt.savefig(img, format='png')
+    img.seek(0)
+    plt.close()
+
+    return send_file(img, mimetype='image/png')
+
+@app.route("/admin/chart/salary")
+@login_required(role="admin")
+def salary_chart():
+
+    drives = PlacementDrive.query.all()
+
+    ranges = {
+        "<5": 0,
+        "5-10": 0,
+        "10-20": 0,
+        "20+": 0
+    }
+
+    for drive in drives:
+        try:
+            salary = float(drive.salary.split()[0])  # handles "10 LPA"
+
+            if salary < 5:
+                ranges["<5"] += 1
+            elif salary < 10:
+                ranges["5-10"] += 1
+            elif salary < 20:
+                ranges["10-20"] += 1
+            else:
+                ranges["20+"] += 1
+
+        except:
+            continue
+
+    labels = list(ranges.keys())
+    values = list(ranges.values())
+
+    plt.figure(figsize=(6,4))
+
+    plt.bar(labels, values)
+    plt.title("Salary Distribution (LPA)")
+    plt.xlabel("Salary Range")
+    plt.ylabel("Number of Drives")
+
+    img = io.BytesIO()
+    plt.savefig(img, format='png')
+    img.seek(0)
+    plt.close()
+
+    return send_file(img, mimetype='image/png')
     
 

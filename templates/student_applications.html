@@ -7,6 +7,7 @@
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
     .sidebar a {
          display: block;
@@ -119,6 +120,7 @@
               <span class="navbar-brand fw-bold text-white fs-4"><i class="bi bi-file-earmark-person-fill me-2"></i>Application Status</span>
             </div>
           </nav>
+          
 
         <!--This is the search bar-->  
         <div class="card-body my-2">
@@ -133,6 +135,7 @@
               placeholder="Search by Job Title"
               style="max-width: 300px;"
             >
+
 
             <!-- dropdown -->
             <select name="status" class="glass-select" style="max-width: 200px;">
@@ -149,15 +152,34 @@
 
           </form>
       </div>
+      <div class="row mt-4">
+          <!-- LEFT: Chart -->
+          <div class="col-md-5">
+
+            <div class="card p-3">
+
+              <h6 class="fw-bold text-center mb-3">
+                My Application Status
+              </h6>
+
+              <canvas id="studentChart" style="width:100%;"></canvas>
+
+            </div>
+
+          </div>
 
 
 <!-- Applications list -->
-<div class="card mt-4">
-  <div class="card-header fw-bold">
+ <div class="col-md-7">
+
+    <div class="card">
+
+      <div class="card-header fw-bold">
     Applications
   </div>
 
-  <div class="list-group list-group-flush">
+    <div class="list-group list-group-flush"
+           style="max-height: 600px; overflow-y: auto;">
 
     {% if applications %}
       {% for application in applications %}
@@ -180,9 +202,11 @@
           {% if application.status == "Applied" %}
             <span class="badge bg-warning text-dark">Applied</span>
           {% elif application.status == "Shortlisted" %}
-            <span class="badge bg-success">Shortlisted</span>
-          {% elif application == "Rejected" %}
+            <span class="badge bg-primary">Shortlisted</span>
+          {% elif application.status == "Rejected" %}
             <span class="badge bg-danger">Rejected</span>
+          {% elif application.status == "Placed" %}
+            <span class="badge bg-success">Placed</span>
           {% endif %}
         </div>
 
@@ -198,5 +222,36 @@
   </div>
 </div>
 </div>
+<script>
+fetch("/api/student/chart")
+  .then(res => res.json())
+  .then(data => {
+
+    new Chart(document.getElementById("studentChart"), {
+      type: "pie",
+      data: {
+        labels: data.labels,
+        datasets: [{
+          data: data.values,
+          backgroundColor: [
+            '#4e79a7',  // Applied
+            '#f28e2b',  // Shortlisted
+            '#e15759',  // Rejected
+            '#59a14f'   // Placed
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+  });
+</script>
 </body>
 </html>

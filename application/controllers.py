@@ -1,5 +1,4 @@
-from application.utils import login_required
-from flask import Flask, render_template,redirect,request, session, flash, send_from_directory, abort, send_file
+from flask import Flask, render_template,redirect,request, flash,session, send_from_directory, abort, send_file
 from flask import current_app as app #it refers to the app object created
 from .models import * # both resides in same folder
 from application.database import db
@@ -11,6 +10,35 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import io
+from flask_login import UserMixin, login_user, current_user, logout_user, login_required
+from app import login_manager
+
+class User(UserMixin):
+    def __init__(self, id, role):
+        self.id = f"{role}-{id}"
+        self.role = role
+
+@login_manager.user_loader
+def load_user(user_id):
+    role, real_id = user_id.split("-")
+    real_id = int(real_id)
+
+    if role == "student":
+        student = Student.query.get(real_id)
+        if student:
+            return User(student.student_id, "student")
+
+    elif role == "company":
+        company = Company.query.get(real_id)
+        if company:
+            return User(company.company_id, "company")
+
+    elif role == "admin":
+        admin = Admin.query.get(real_id)
+        if admin:
+            return User(admin.admin_id, "admin")
+
+    return None
 #this is my login route:
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -72,12 +100,13 @@ def login():
             return redirect("/login")  
     
         if role == "student":
-            session["user_id"] = user.student_id
+            user_obj = User(user.student_id, "student")
         elif role == "company":
-            session["user_id"] = user.company_id
+            user_obj = User(user.company_id, "company")
         else:
-            session["user_id"]=user.admin_id
-        session["role"] = role
+            user_obj = User(user.admin_id, "admin")
+
+        login_user(user_obj)
 
         if role == "student":
             return redirect("/student/dashboard")
@@ -91,9 +120,10 @@ def login():
 
 #this is the logout route
 @app.route("/logout")
-@login_required()
+@login_required
 def logout():
-    session.clear() #this is what removes everything stored in the session, the session contains things like user_id, rle and login_status by clearing session the app forgets who the user is and user is no longer considered logged in 
+    logout_user()
+    session.pop('_flashes', None)
     return redirect("/login")
 
 
@@ -179,12 +209,11 @@ def company_register():
 #<----------------------THIS IS MY COMPANY DASHBOARD---------------------------------------->
 
 @app.route("/company/dashboard")
-@login_required(role="company")
+@login_required
 def company_dashboard():
-    #when the company logs in its ID is stored in session and fetches that ID so you know which ccomapny is cuttently using the system
-    company_id = session.get("user_id")
-    if not company_id:
-        return redirect("/login") 
+    if current_user.role != "company":
+        return "Unauthorized", 403
+    company_id = current_user.id
     #it looks in the company table and then provides the row whose company_id matches the logged-in company .first()  is used to return a single object.
     company = Company.query.filter_by(company_id=company_id).first()
     #this looks in the placement drive table and provides all the placement drives posted by the company
@@ -198,9 +227,12 @@ def company_dashboard():
 
 #----------------THIS ROUTE LET THE COMPANY CREATE IT'S OWN DRIVES ONLY IF THE COMPANY IS APPROVED---------------
 @app.route("/company/create_drive", methods=["GET", "POST"])
-@login_required(role="company")
+@login_required
 def create_drive():
-    company_id = session.get("user_id")#Get the logged in companies id
+    if current_user.role != "company":
+        return "Unauthorized", 403
+
+    company_id = current_user.id
 
     company = Company.query.get(company_id)#fetch companies record
 
@@ -240,25 +272,36 @@ def create_drive():
     return render_template("create_drive.html")
 
 @app.route("/company/application/<int:app_id>/shortlist", methods = ["POST"])
-@login_required(role="company")
+@login_required
 def approve_application(app_id):
+    if current_user.role != "company":
+        return "Unauthorized", 403
     application = Application.query.get_or_404(app_id)
+    if application.drive.company_id != current_user.id:
+        abort(403)
     application.status ="Shortlisted"
     db.session.commit()
     return redirect("/application/company")
 
 @app.route("/company/application/<int:app_id>/reject", methods= ["POST"])
-@login_required(role="company")
+@login_required
 def reject_application(app_id):
+    if current_user.role != "company":
+        return "Unauthorized", 403
     application = Application.query.get_or_404(app_id)
+    if application.drive.company_id != current_user.id:
+     abort(403)
     application.status = "Rejected"
     db.session.commit()
     return redirect("/application/company")
 
 @app.route("/edit/company/details", methods=["GET", "POST"])
-@login_required(role="company")
+@login_required
 def edit_company_details():
-    company_id=session.get("user_id")
+    if current_user.role != "company":
+        return "Unauthorized", 403
+
+    company_id = current_user.id
     company = Company.query.get(company_id)
     if request.method == "POST":
         company.company_name = request.form.get("company_name")
@@ -270,9 +313,12 @@ def edit_company_details():
     return render_template("edit_company_profile.html",company=company)    
 
 @app.route("/drive/company")
-@login_required(role="company")
+@login_required
 def my_drive():
-    company_id = session.get("user_id")
+    if current_user.role != "company":
+        return "Unauthorized", 403
+
+    company_id = current_user.id
     if not company_id:
         return redirect("/login")
     company = Company.query.filter_by(company_id=company_id).first()
@@ -281,18 +327,23 @@ def my_drive():
     return render_template("company_drives.html", company=company, drives=drives, next_url=next_url)
 
 @app.route("/company/drive/details/<int:drive_id>")
-@login_required(role="company")
+@login_required
 def company_view_drive(drive_id):
+    if current_user.role != "company":
+        return "Unauthorized", 403
     drive = PlacementDrive.query.get(drive_id)
     return render_template("drive_details_company.html", drive = drive)
 
 
 @app.route("/application/company")
-@login_required(role="company")
+@login_required
 def all_applications():
+    if current_user.role != "company":
+        return "Unauthorized", 403
+
+    company_id = current_user.id
     search = request.args.get("search")
     status = request.args.get('status')
-    company_id=session.get("user_id")
     if not company_id:
         return redirect("/login")
     applications = Application.query.join(PlacementDrive).join(Student).filter(PlacementDrive.company_id == company_id).order_by(PlacementDrive.application_deadline.desc())
@@ -305,8 +356,10 @@ def all_applications():
     return render_template("company_application.html", applications=applications, search=search, status=status)
 
 @app.route("/all/students/company")
-@login_required(role="company")
+@login_required
 def all_students_company():
+    if current_user.role != "company":
+        return "Unauthorized", 403
     search = request.args.get("search")
     query = Student.query
     if search:
@@ -316,17 +369,22 @@ def all_students_company():
     return render_template("all_students_company.html", search=search, students=students)
 
 @app.route("/student/details/company/<int:student_id>")
-@login_required(role="company")
+@login_required
 def student_details_company(student_id):
+    if current_user.role != "company":
+        return "Unauthorized", 403
     student = Student.query.get(student_id)
     next_url = request.args.get("next")
     return render_template("student_details_company.html", student = student, next_url=next_url)
 
 @app.route("/mark_placed/<int:application_id>", methods=["POST"])
-@login_required(role="company")
+@login_required
 def mark_placed(application_id):
-
+    if current_user.role != "company":
+        return "Unauthorized", 403
     application = Application.query.get(application_id)
+    if application.drive.company_id != current_user.id:
+        abort(403)
 
     # prevent duplicate (extra safety, even though DB handles it)
     existing = Placement.query.filter_by(
@@ -350,10 +408,12 @@ def mark_placed(application_id):
     return redirect(request.referrer)
 
 @app.route("/api/company/chart")
-@login_required(role="company")
+@login_required
 def company_chart_data():
+    if current_user.role != "company":
+        return "Unauthorized", 403
 
-    company_id = session.get("user_id")
+    company_id = current_user.id
 
     drives = PlacementDrive.query.filter_by(company_id=company_id).all()
 
@@ -383,9 +443,12 @@ def allowed_file(filename):
            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
 @app.route("/student/dashboard")
-@login_required(role="student")
+@login_required
 def student_dashboard():
-    student_id = session.get("user_id")
+    if current_user.role != "student":
+        return "Unauthorized", 403
+
+    student_id = current_user.id
     student = Student.query.get(student_id)
     approved_drives = PlacementDrive.query.filter(PlacementDrive.status == "approved", PlacementDrive.application_deadline >= datetime.now()).all()
     applications = Application.query.filter_by(student_id=student_id).all()
@@ -393,17 +456,27 @@ def student_dashboard():
     return render_template("student_dash.html", drives=approved_drives, applications = applications, student = student, drive_status=drive_status)
 
 @app.route("/apply/<int:drive_id>", methods=["POST"])
-@login_required(role="student")
+@login_required
 def apply_drive(drive_id):
-    student_id = session.get("user_id")
-    existing_application = Application.query.filter_by(student_id = student_id, drive_id=drive_id).first() #checks if the student had alredy applied
+    if current_user.role != "student":
+        return "Unauthorized", 403
+
+    student_id = current_user.id
+
+    existing_application = Application.query.filter_by(
+        student_id=student_id,
+        drive_id=drive_id
+    ).first()
+
     if existing_application:
         flash("you have already applied for this drive")
         return redirect("/student/dashboard")
-    else:
-       application = Application(student_id=student_id, drive_id=drive_id)
+
+    application = Application(student_id=student_id, drive_id=drive_id)
+
     db.session.add(application)
     db.session.commit()
+
     flash("Application submitted successfully")
     return redirect("/student/dashboard")
 
@@ -420,8 +493,10 @@ def apply_drive(drive_id):
 
 #--------------THIS IS TO FETCH DRIVE DETAILS---------------------
 @app.route("/student/drive/<int:drive_id>")
-@login_required(role="student")
+@login_required
 def view_all_drive_student(drive_id):
+    if current_user.role != "student":
+        return "Unauthorized", 403
     drive = PlacementDrive.query.get(drive_id)
 
     if not drive:
@@ -440,8 +515,10 @@ def view_all_drive_student(drive_id):
         next_url=next_url
     )
 @app.route("/student/company/<int:company_id>")
-@login_required(role="student")
+@login_required
 def view_company_student(company_id):
+    if current_user.role != "student":
+        return "Unauthorized", 403
     company = Company.query.get(company_id)
     if not company:
         flash("Company not found")
@@ -451,8 +528,10 @@ def view_company_student(company_id):
     return render_template("company_details_student.html", company = company, next_url=next_url)
 
 @app.route("/student/companies")
-@login_required(role="student")
+@login_required
 def student_companies():
+    if current_user.role != "student":
+        return "Unauthorized", 403
     status = request.args.get("status", "approved")
     search = request.args.get("search")
     query = Company.query   # ← start ONE query
@@ -477,8 +556,10 @@ def student_companies():
 
 #----------------THIS IS FOR DRIVE DASHBOARD-----------------
 @app.route("/student/drives")
-@login_required(role="student")
+@login_required
 def student_drives():
+    if current_user.role != "student":
+        return "Unauthorized", 403
     search = request.args.get("search")
     filter_type = request.args.get("filter")
 
@@ -515,17 +596,24 @@ def student_drives():
     )
 
 @app.route("/student/drive/details/<int:drive_id>")
-@login_required(role="student")
+@login_required
 def view_drive_student(drive_id):
+    if current_user.role != "student":
+        return "Unauthorized", 403
     next_url = request.args.get("next")
     drive = PlacementDrive.query.get(drive_id)
+    if drive.company_id != current_user.id:
+        abort(403)
     return render_template("drive_details_student.html", drive = drive, next_url=next_url)
 
 #-----------THIS IS FOR THE APPLICATIONS TO BE DISPLAYED FOR STUDENTS---------
 @app.route("/student/application")
-@login_required(role="student")
+@login_required
 def student_applications():
-    student_id = session.get("user_id")
+    if current_user.role != "student":
+        return "Unauthorized", 403
+
+    student_id = current_user.id
     status = request.args.get("status", "all")
     search = request.args.get("search")
 
@@ -539,18 +627,29 @@ def student_applications():
     return render_template("student_applications.html", applications=applications)
 
 @app.route("/student/edit/profile", methods=["GET", "POST"])
-@login_required(role="student")
+@login_required
 def edit_student_profile():
-    student_id = session.get("user_id")
-    student = Student.query.get(student_id)
+    if current_user.role != "student":
+        return "Unauthorized", 403
+
+    student_id = current_user.id
+    student = Student.query.get_or_404(student_id)
 
     if request.method == "POST":
         student.name = request.form.get("name")
         student.email = request.form.get("email")
         student.phone = request.form.get("phone")
-        student.cgpa = request.form.get("cgpa")
+        try:
+            student.cgpa = float(request.form.get("cgpa"))
+        except:
+            flash("Invalid CGPA")
+            return redirect("/student/edit/profile")
         student.branch = request.form.get("branch")
-        student.year = request.form.get("year")
+        try:
+            student.year = int(request.form.get("year"))
+        except:
+            flash("Invalid year")
+            return redirect("/student/edit/profile")
         file = request.files.get("resume")
     
         if file and file.filename != "":
@@ -577,30 +676,31 @@ def edit_student_profile():
     return render_template("edit_profile_student.html", student=student)
 
 @app.route("/resume/student/<int:student_id>")
-@login_required()
+@login_required
 def view_resume(student_id):
-    student = Student.query.get(student_id)
+
+    student = Student.query.get_or_404(student_id)
 
     if not student.resume:
         abort(404)
 
-    role = session.get("role")
-
-    # Access control
-    if role not in ["admin", "company", "student"]:
+    # 🔐 Access control
+    if current_user.role == "student" and current_user.id != student_id:
         abort(403)
 
-    # Optional: student can only view their own
-    if role == "student" and session.get("user_id") != student_id:
+    # admin and company can view any resume
+    if current_user.role not in ["student", "admin", "company"]:
         abort(403)
 
     return send_from_directory(app.config['UPLOAD_FOLDER'], student.resume)
 
 @app.route("/api/student/chart")
-@login_required(role="student")
+@login_required
 def student_chart_data():
+    if current_user.role != "student":
+        return "Unauthorized", 403
 
-    student_id = session.get("user_id")
+    student_id = current_user.id
 
     statuses = ["Applied", "Shortlisted", "Rejected", "Placed"]
     values = []
@@ -625,8 +725,10 @@ def student_chart_data():
 #<------------------------HERE MY ADMIN DASHBOARD'S ROUTES START---------------------------->
 
 @app.route("/admin/dashboard")
-@login_required(role='admin')
+@login_required
 def admin_dash():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     total_students = Student.query.count()
     total_companies = Company.query.count()
     total_drives = PlacementDrive.query.count()
@@ -637,8 +739,10 @@ def admin_dash():
 
 #routes so that admin can approve or reject company
 @app.route("/admin/company/approve/<int:company_id>")
-@login_required(role = "admin")
+@login_required
 def approve_company(company_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     company = Company.query.get(company_id)
     company.approval_status = "approved"
     db.session.commit()
@@ -646,8 +750,10 @@ def approve_company(company_id):
     return redirect("/admin/dashboard")
 
 @app.route("/admin/reject/company/<int:company_id>")
-@login_required(role="admin")
+@login_required
 def reject_company(company_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     company = Company.query.get(company_id)
     company.approval_status = "rejected"
     db.session.commit()
@@ -656,8 +762,10 @@ def reject_company(company_id):
 
 #routes so that admin can approve or reject placement drive
 @app.route("/admin/reject/drive/<int:drive_id>")
-@login_required(role="admin")
+@login_required
 def reject_drive(drive_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     drive = PlacementDrive.query.get(drive_id)
     drive.status = "rejected"
     db.session.commit()
@@ -665,8 +773,10 @@ def reject_drive(drive_id):
     return redirect("/admin/dashboard")
 
 @app.route("/admin/approve/drive/<int:drive_id>")
-@login_required(role="admin")
+@login_required
 def approve_drive(drive_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     drive = PlacementDrive.query.get(drive_id)
     drive.status = "approved"
     db.session.commit()
@@ -674,8 +784,10 @@ def approve_drive(drive_id):
     return redirect("/admin/dashboard")
 
 @app.route("/admin/company/<int:company_id>")
-@login_required(role="admin")
+@login_required
 def view_company(company_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     company = Company.query.get(company_id)
     if not company:
         flash("Company not found")
@@ -685,8 +797,10 @@ def view_company(company_id):
     return render_template("company_details.html", company = company, next_url=next_url)
 
 @app.route("/drive/details/<int:drive_id>")
-@login_required(role="admin")
+@login_required
 def view_drive(drive_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     drive = PlacementDrive.query.get(drive_id)
     return render_template("drive_details.html", drive = drive)
 
@@ -708,8 +822,10 @@ def view_drive(drive_id):
 #     return render_template("all_companies.html", companies=companies, status=status)               
 
 @app.route("/all/companies")
-@login_required(role="admin")
+@login_required
 def all_companies():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     status = request.args.get("status", "approved")
     search = request.args.get("search")
 
@@ -747,8 +863,10 @@ def all_companies():
 
 
 @app.route("/admin/drive/<int:drive_id>")
-@login_required(role="admin")
+@login_required
 def view_all_drive(drive_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     drive = PlacementDrive.query.get(drive_id)
     if not drive:
         flash("Drive not found")
@@ -759,8 +877,10 @@ def view_all_drive(drive_id):
 
 
 @app.route("/all/drives")
-@login_required(role="admin")
+@login_required
 def all_drive():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     status = request.args.get("status", "approved")
     search = request.args.get("search")
 
@@ -794,8 +914,10 @@ def all_drive():
     )
 
 @app.route("/all/applications")
-@login_required(role="admin")
+@login_required
 def admin_applications():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     search = request.args.get("search")
     status = request.args.get('status')
 
@@ -811,8 +933,10 @@ def admin_applications():
     return render_template("all_Applications.html", applications= applications, search=search, status=status)    
 
 @app.route("/all/students")
-@login_required(role="admin")
+@login_required
 def all_students():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     search = request.args.get("search")
     status = request.args.get("status")
     query = Student.query
@@ -827,8 +951,10 @@ def all_students():
     return render_template("all_students.html", search=search, students=students)    
 
 @app.route("/student/details/<int:student_id>")
-@login_required(role="admin")
+@login_required
 def view_student(student_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     student = Student.query.get(student_id)
     next_url = request.args.get("next")
     return render_template("student_details.html", student = student, next_url=next_url)
@@ -846,8 +972,10 @@ def view_student(student_id):
 #         student.resume
 #     )
 @app.route("/admin/company/blacklist/<int:company_id>", methods=["POST"])
-@login_required(role="admin")
+@login_required
 def blacklist_company(company_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
     company = Company.query.get(company_id)
     company.approval_status = "blacklisted"
     company.is_blacklisted = True
@@ -858,8 +986,10 @@ def blacklist_company(company_id):
     return redirect(next_url or request.referrer or "/admin/dashboard") 
 
 @app.route("/admin/student/<int:student_id>/deactivate", methods=["POST"])
-@login_required(role="admin")
+@login_required
 def deactivate_student(student_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
 
     student = Student.query.get_or_404(student_id)
 
@@ -872,8 +1002,10 @@ def deactivate_student(student_id):
     return redirect(next_url or "/all/students")
 
 @app.route("/admin/student/<int:student_id>/activate", methods=["POST"])
-@login_required(role="admin")
+@login_required
 def activate_student(student_id):
+    if current_user.role != "admin":
+        return "Unauthorized", 403
 
     student = Student.query.get_or_404(student_id)
 
@@ -886,8 +1018,10 @@ def activate_student(student_id):
     return redirect(next_url or "/all/students")
 
 @app.route("/admin/chart/applications")
-@login_required(role="admin")
+@login_required
 def application_chart():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
 
     statuses = ["Applied", "Shortlisted", "Placed", "Rejected"]
 
@@ -916,8 +1050,10 @@ def application_chart():
     return send_file(img, mimetype='image/png')
 
 @app.route("/admin/chart/drives")
-@login_required(role="admin")
+@login_required
 def drive_chart():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
 
     statuses = ["approved", "pending", "rejected"]
 
@@ -948,8 +1084,10 @@ def drive_chart():
     return send_file(img, mimetype='image/png')
 
 @app.route("/admin/chart/salary")
-@login_required(role="admin")
+@login_required
 def salary_chart():
+    if current_user.role != "admin":
+        return "Unauthorized", 403
 
     drives = PlacementDrive.query.all()
 
@@ -998,6 +1136,7 @@ def salary_chart():
 
 from flask import jsonify
 @app.route("/api/students", methods=["GET"])
+@login_required
 def api_get_students():
     students = Student.query.all()
 
@@ -1016,6 +1155,7 @@ def api_get_students():
     return jsonify(result)    
 
 @app.route("/api/students/<int:id>", methods=["GET"])
+@login_required
 def api_get_student(id):
     student = Student.query.get_or_404(id)
 
@@ -1029,6 +1169,7 @@ def api_get_student(id):
     })
 
 @app.route("/api/students", methods=["POST"])
+@login_required
 def api_create_student():
     data = request.get_json()
 
@@ -1049,6 +1190,7 @@ def api_create_student():
     return jsonify({"message": "Student created successfully"}), 201
 
 @app.route("/api/students/<int:id>", methods=["PUT"])
+@login_required
 def api_update_student(id):
     student = Student.query.get_or_404(id)
     data = request.get_json()
@@ -1065,6 +1207,7 @@ def api_update_student(id):
     return jsonify({"message": "Student updated successfully"})
 
 @app.route("/api/students/<int:id>", methods=["DELETE"])
+@login_required
 def api_delete_student(id):
     student = Student.query.get_or_404(id)
 
@@ -1076,6 +1219,7 @@ def api_delete_student(id):
 #----------Now companies--------------
 
 @app.route("/api/companies", methods=["GET"])
+@login_required
 def api_get_companies():
     companies = Company.query.all()
 
@@ -1094,6 +1238,7 @@ def api_get_companies():
     return jsonify(result)
 
 @app.route("/api/companies/<int:id>", methods=["GET"])
+@login_required
 def api_get_company(id):
     c = Company.query.get_or_404(id)
 
@@ -1108,6 +1253,7 @@ def api_get_company(id):
     })
 
 @app.route("/api/companies", methods=["POST"])
+@login_required
 def api_create_company():
     data = request.get_json()
 
@@ -1126,6 +1272,7 @@ def api_create_company():
     return jsonify({"message": "Company created"}), 201
 
 @app.route("/api/companies/<int:id>", methods=["PUT"])
+@login_required
 def api_update_company(id):
     company = Company.query.get_or_404(id)
     data = request.get_json()
@@ -1140,6 +1287,7 @@ def api_update_company(id):
     return jsonify({"message": "Company updated"})
 
 @app.route("/api/companies/<int:id>", methods=["DELETE"])
+@login_required
 def api_delete_company(id):
     company = Company.query.get_or_404(id)
 
@@ -1150,6 +1298,7 @@ def api_delete_company(id):
 
 #-----------now application apis-----------
 @app.route("/api/applications", methods=["GET"])
+@login_required
 def api_get_applications():
     apps = Application.query.all()
 
@@ -1166,6 +1315,7 @@ def api_get_applications():
     return jsonify(result)
 
 @app.route("/api/applications/<int:id>", methods=["GET"])
+@login_required
 def api_get_application(id):
     a = Application.query.get_or_404(id)
 
@@ -1178,6 +1328,7 @@ def api_get_application(id):
     })
 
 @app.route("/api/applications", methods=["POST"])
+@login_required
 def api_create_application():
     data = request.get_json()
 
@@ -1193,6 +1344,7 @@ def api_create_application():
     return jsonify({"message": "Application created"}), 201
 
 @app.route("/api/applications/<int:id>", methods=["PUT"])
+@login_required
 def api_update_application(id):
     app_obj = Application.query.get_or_404(id)
     data = request.get_json()
@@ -1204,6 +1356,7 @@ def api_update_application(id):
     return jsonify({"message": "Application updated"})
 
 @app.route("/api/applications/<int:id>", methods=["DELETE"])
+@login_required
 def api_delete_application(id):
     app_obj = Application.query.get_or_404(id)
 

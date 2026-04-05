@@ -11,7 +11,7 @@ def create_app():
   app.debug=True #step 1
   app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///inventory.sqlite3'#step3
 
-  app.secret_key = "a9a02908705922423d5bc9b2643f6cfb609565fb57151f72be3ff160bedcc4c4"
+  app.secret_key = os.environ.get("SECRET_KEY", "dev-secret")
 
   app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "static", "resumes")
   app.config['ALLOWED_EXTENSIONS'] = {'pdf'}
@@ -23,6 +23,10 @@ def create_app():
   return app
 
 app = create_app()
+from flask_login import LoginManager
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
 
 
 from application.controllers import * #step 2

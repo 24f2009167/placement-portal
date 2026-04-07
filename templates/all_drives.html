@@ -198,7 +198,7 @@
 
               <div>
                 <div class="fw-bold">
-                  <i class="bi bi-rocket me-1"></i> {{ drive.job_title }}
+                  <i class="bi bi-rocket-takeoff me-1"></i> {{ drive.job_title }}
                 </div>
 
                 <div class="text-muted small mt-1">
@@ -210,10 +210,23 @@
               <div>
                 {% if drive.status == "approved" %}
                   <span class="badge rounded-pill border border-success text-success px-3 py-2">Approved</span>
-                {% elif application.status == "Rejected" %}
+                {% elif drive.status == "rejected" %}
                   <span class="badge rounded-pill border border-danger text-danger px-3 py-2">Rejected</span>
                 {% else %}
                   <span class="badge rounded-pill border border-warning text-warning px-3 py-2">Pending</span>
+                {% endif %}
+                {% if not drive.is_active %}
+
+                  <span class="badge rounded-pill border border-secondary text-secondary px-3 py-2">
+                    Closed by Company
+                  </span>
+
+                {% elif drive.application_deadline < current_date %}
+
+                  <span class="badge rounded-pill border border-dark text-dark px-3 py-2">
+                    Closed
+                  </span>
+
                 {% endif %}
                 <a href="/admin/drive/{{ drive.drive_id }}?next={{request.full_path}}"
                 class="btn btn-dark rounded-pill px-3">

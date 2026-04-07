@@ -42,6 +42,7 @@ class PlacementDrive(db.Model):
       eligibility_criteria =  db.Column(db.String(), nullable = False)
       application_deadline = db.Column(db.Date, nullable= False)
       salary = db.Column(db.String(), nullable = False)
+      is_active = db.Column(db.Boolean, default=True)
       status = db.Column(db.String(), nullable=False, default="pending")
       created_on = db.Column(db.DateTime, default=datetime.now(timezone.utc))
       applications = db.relationship("Application", backref="drive", lazy=True) #drive.applications(al applications for a drive) applications.drive(drive applied to)

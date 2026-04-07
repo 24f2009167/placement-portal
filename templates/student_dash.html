@@ -70,7 +70,7 @@
 <div class="container-fluid">
   <div class="row min-vh-100">
     <!-- Sidebar -->
-    <div class="sidebar col-md-3 col-lg-2 text-white p-3">
+    <div class="sidebar  col-md-3 col-lg-2 text-white p-3">
       <h5 class="text-center fw-bold mb-4 text-white">🖥️ Student Panel</h5>
 
       <ul class="nav flex-column gap-2">
@@ -172,9 +172,11 @@
               {% elif status == "Rejected" %}
                 <span class="badge bg-danger px-3 py-2">Rejected</span>
 
+              {% elif drive.application_deadline < current_date %}
+                <button class="btn btn-secondary" disabled>Closed</button>
               {% else %}
-                <form action="/apply/{{ drive.drive_id }}" method="post">
-                  <button class="btn btn-primary btn-sm px-3">Apply</button>
+                <form method="POST" action="/apply/{{ drive.drive_id }}">
+                  <button class="btn btn-success">Apply</button>
                 </form>
               {% endif %}
             </div>

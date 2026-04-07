@@ -2,7 +2,7 @@ from flask import Flask, render_template,redirect,request, flash,session, send_f
 from flask import current_app as app #it refers to the app object created
 from .models import * # both resides in same folder
 from application.database import db
-from datetime import datetime,timedelta
+from datetime import datetime,timedelta, date
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import os
@@ -15,8 +15,15 @@ from app import login_manager
 
 class User(UserMixin):
     def __init__(self, id, role):
-        self.id = f"{role}-{id}"
+        self.real_id = id
         self.role = role
+
+    def get_id(self):
+        return f"{self.role}-{self.real_id}"
+
+    @property
+    def id(self):
+        return self.real_id
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -234,24 +241,26 @@ def create_drive():
 
     company_id = current_user.id
 
-    company = Company.query.get(company_id)#fetch companies record
+    company = Company.query.get(company_id)
 
-     #this code of block prvents unapproved companies from posting drives
     if company.approval_status != "approved":
         flash("Your company is not approved to create placement drives yet.")
-        return redirect("/company/dashboard")                                                          #only approved companies can create drives
+        return redirect("/company/dashboard")
 
-    if request.method == "POST":#now when the form is submitted read all the inputs
+    next_url = request.args.get("next")
+
+    if request.method == "POST":
         job_title = request.form.get("job_title")
         job_description = request.form.get("job_description")
         eligibility_criteria = request.form.get("eligibility_criteria")
         application_deadline = request.form.get("application_deadline")
-        application_deadline = datetime.strptime(application_deadline, "%Y-%m-%d").date()
         salary = request.form.get("salary")
+
+        application_deadline = datetime.strptime(application_deadline, "%Y-%m-%d").date()
 
         if not job_title or not job_description or not eligibility_criteria or not application_deadline:
             flash("All fields are mandatory")
-            return redirect("/company/create_drive")
+            return redirect(f"/company/create_drive?next={next_url}" if next_url else "/company/create_drive")
 
         drive = PlacementDrive(
             company_id=company_id,
@@ -259,7 +268,7 @@ def create_drive():
             job_description=job_description,
             eligibility_criteria=eligibility_criteria,
             application_deadline=application_deadline,
-            salary = salary,
+            salary=salary,
             status="pending"
         )
 
@@ -267,9 +276,9 @@ def create_drive():
         db.session.commit()
 
         flash("Placement drive created and sent for admin approval")
-        return redirect("/company/dashboard")
+        return redirect(next_url if next_url else "/company/dashboard")
 
-    return render_template("create_drive.html")
+    return render_template("create_drive.html", next_url=next_url)
 
 @app.route("/company/application/<int:app_id>/shortlist", methods = ["POST"])
 @login_required
@@ -321,10 +330,31 @@ def my_drive():
     company_id = current_user.id
     if not company_id:
         return redirect("/login")
+
     company = Company.query.filter_by(company_id=company_id).first()
     next_url = request.args.get("next")
-    drives = PlacementDrive.query.filter(PlacementDrive.company_id == company_id,PlacementDrive.status == "approved").order_by(PlacementDrive.application_deadline.desc()).all()
-    return render_template("company_drives.html", company=company, drives=drives, next_url=next_url)
+
+    search = request.args.get("search", "")
+    status = request.args.get("status", "")
+
+    query = PlacementDrive.query.filter(PlacementDrive.company_id == company_id)
+
+    if search:
+        query = query.filter(PlacementDrive.job_title.ilike(f"%{search}%"))
+
+    if status:
+        query = query.filter(PlacementDrive.status == status)
+
+    drives = query.order_by(PlacementDrive.application_deadline.desc()).all()
+
+    return render_template(
+        "company_drives.html",
+        company=company,
+        drives=drives,
+        next_url=next_url,
+        current_date=date.today()
+    )
+
 
 @app.route("/company/drive/details/<int:drive_id>")
 @login_required
@@ -332,7 +362,8 @@ def company_view_drive(drive_id):
     if current_user.role != "company":
         return "Unauthorized", 403
     drive = PlacementDrive.query.get(drive_id)
-    return render_template("drive_details_company.html", drive = drive)
+    next_url = request.args.get("next")
+    return render_template("drive_details_company.html", drive = drive, next_url=next_url)
 
 
 @app.route("/application/company")
@@ -431,6 +462,22 @@ def company_chart_data():
         "values": values
     }
 
+@app.route("/company/drive/<int:drive_id>/close", methods=["POST"])
+@login_required
+def close_drive(drive_id):
+    if current_user.role != "company":
+        return "Unauthorized", 403
+
+    drive = PlacementDrive.query.get_or_404(drive_id)
+
+    if drive.company_id != current_user.id:
+        abort(403)
+
+    drive.is_active = False
+    db.session.commit()
+
+    return redirect(request.referrer)
+
 
 #<------------------------HERE THE COMPANY DASHBOARD ROUTES ENDS--------------------------------->
 
@@ -450,10 +497,27 @@ def student_dashboard():
 
     student_id = current_user.id
     student = Student.query.get(student_id)
-    approved_drives = PlacementDrive.query.filter(PlacementDrive.status == "approved", PlacementDrive.application_deadline >= datetime.now()).all()
+
+    today = date.today()
+
+    drives = PlacementDrive.query.filter(
+        PlacementDrive.status == "approved"
+    ).filter(
+        (PlacementDrive.is_active == True) |
+        (PlacementDrive.application_deadline < today)
+    ).order_by(PlacementDrive.application_deadline.asc()).all()
+
     applications = Application.query.filter_by(student_id=student_id).all()
     drive_status = {app.drive_id: app.status for app in applications}
-    return render_template("student_dash.html", drives=approved_drives, applications = applications, student = student, drive_status=drive_status)
+
+    return render_template(
+        "student_dash.html",
+        drives=drives,
+        applications=applications,
+        student=student,
+        drive_status=drive_status,
+        current_date=today
+    )
 
 @app.route("/apply/<int:drive_id>", methods=["POST"])
 @login_required
@@ -461,7 +525,13 @@ def apply_drive(drive_id):
     if current_user.role != "student":
         return "Unauthorized", 403
 
+    drive = PlacementDrive.query.get_or_404(drive_id)
     student_id = current_user.id
+    today = date.today()
+
+    if drive.status != "approved" or not drive.is_active or drive.application_deadline < today:
+        flash("You cannot apply to this drive.")
+        return redirect("/student/dashboard")
 
     existing_application = Application.query.filter_by(
         student_id=student_id,
@@ -469,7 +539,7 @@ def apply_drive(drive_id):
     ).first()
 
     if existing_application:
-        flash("you have already applied for this drive")
+        flash("You have already applied for this drive")
         return redirect("/student/dashboard")
 
     application = Application(student_id=student_id, drive_id=drive_id)
@@ -479,7 +549,6 @@ def apply_drive(drive_id):
 
     flash("Application submitted successfully")
     return redirect("/student/dashboard")
-
 # @app.route("/student/drive/<int:drive_id>")
 # @login_required(role="student")
 # def view_all_drive_student(drive_id):
@@ -560,22 +629,25 @@ def student_companies():
 def student_drives():
     if current_user.role != "student":
         return "Unauthorized", 403
+
     search = request.args.get("search")
     filter_type = request.args.get("filter")
 
-    today = datetime.now().date()
+    today = date.today()
     soon_limit = today + timedelta(days=3)
-    query = PlacementDrive.query  # ← start ONE query
-    # status filter
-    query = query.filter(
-           PlacementDrive.status == "approved"
-        )
-    query = query.filter(PlacementDrive.application_deadline >= datetime.now().date())
-    # search filter (THIS is the only thing you wanted to add)
+
+    query = PlacementDrive.query.filter(
+        PlacementDrive.status == "approved"
+    ).filter(
+        (PlacementDrive.is_active == True) |
+        (PlacementDrive.application_deadline < today)
+    )
+
     if search:
         query = query.filter(
             PlacementDrive.job_title.ilike(f"%{search}%")
         )
+
     if filter_type == "soon":
         query = query.filter(
             PlacementDrive.application_deadline <= soon_limit
@@ -587,12 +659,14 @@ def student_drives():
     else:
         query = query.order_by(PlacementDrive.application_deadline.asc())
 
-    drives = query.all()   # ← execute ONCE
+    drives = query.all()
+
     return render_template(
         "student_drives.html",
         drives=drives,
         search=search,
-        filter=filter_type
+        filter=filter_type,
+        current_date=today
     )
 
 @app.route("/student/drive/details/<int:drive_id>")
@@ -602,8 +676,6 @@ def view_drive_student(drive_id):
         return "Unauthorized", 403
     next_url = request.args.get("next")
     drive = PlacementDrive.query.get(drive_id)
-    if drive.company_id != current_user.id:
-        abort(403)
     return render_template("drive_details_student.html", drive = drive, next_url=next_url)
 
 #-----------THIS IS FOR THE APPLICATIONS TO BE DISPLAYED FOR STUDENTS---------
@@ -729,13 +801,28 @@ def student_chart_data():
 def admin_dash():
     if current_user.role != "admin":
         return "Unauthorized", 403
+
     total_students = Student.query.count()
     total_companies = Company.query.count()
     total_drives = PlacementDrive.query.count()
     total_applications = Application.query.count()
-    pending_companies= Company.query.filter_by(approval_status = "pending").all()
-    pending_drives = PlacementDrive.query.filter_by(status="pending").all()
-    return render_template("admin_dash.html", pending_companies=pending_companies, total_students=total_students, total_companies=total_companies, total_drives=total_drives, total_applications=total_applications, pending_drives=pending_drives)
+
+    pending_companies = Company.query.filter_by(approval_status="pending").all()
+
+    pending_drives = PlacementDrive.query.filter(
+        PlacementDrive.status == "pending",
+        PlacementDrive.is_active == True
+    ).all()
+
+    return render_template(
+        "admin_dash.html",
+        pending_companies=pending_companies,
+        total_students=total_students,
+        total_companies=total_companies,
+        total_drives=total_drives,
+        total_applications=total_applications,
+        pending_drives=pending_drives
+    )
 
 #routes so that admin can approve or reject company
 @app.route("/admin/company/approve/<int:company_id>")
@@ -761,27 +848,41 @@ def reject_company(company_id):
     return redirect("/admin/dashboard")
 
 #routes so that admin can approve or reject placement drive
-@app.route("/admin/reject/drive/<int:drive_id>")
+@app.route("/admin/reject/drive/<int:drive_id>", methods=["POST"])
 @login_required
 def reject_drive(drive_id):
     if current_user.role != "admin":
         return "Unauthorized", 403
-    drive = PlacementDrive.query.get(drive_id)
+
+    drive = PlacementDrive.query.get_or_404(drive_id)
+
+    if not drive.is_active:
+        flash("Cannot reject a drive closed by company.")
+        return redirect(request.referrer)
+
     drive.status = "rejected"
     db.session.commit()
-    flash("Placement drive rejected")
-    return redirect("/admin/dashboard")
 
-@app.route("/admin/approve/drive/<int:drive_id>")
+    flash("Placement drive rejected")
+    return redirect(request.referrer)
+
+@app.route("/admin/approve/drive/<int:drive_id>", methods=["POST"])
 @login_required
 def approve_drive(drive_id):
     if current_user.role != "admin":
         return "Unauthorized", 403
-    drive = PlacementDrive.query.get(drive_id)
+
+    drive = PlacementDrive.query.get_or_404(drive_id)
+
+    if not drive.is_active:
+        flash("Cannot approve a drive closed by company.")
+        return redirect(request.referrer)
+
     drive.status = "approved"
     db.session.commit()
+
     flash("Placement drive approved")
-    return redirect("/admin/dashboard")
+    return redirect(request.referrer)
 
 @app.route("/admin/company/<int:company_id>")
 @login_required
@@ -881,36 +982,35 @@ def view_all_drive(drive_id):
 def all_drive():
     if current_user.role != "admin":
         return "Unauthorized", 403
+
     status = request.args.get("status", "approved")
     search = request.args.get("search")
+    current_date = date.today()
 
-    query = PlacementDrive.query  # ← start ONE query
+    query = PlacementDrive.query
 
-    # status filter
     if status == "approved":
-        query = query.filter(
-           PlacementDrive.status == "approved"
-        )
+        query = query.filter(PlacementDrive.status == "approved")
     elif status == "rejected":
         query = query.filter(PlacementDrive.status == "rejected")
     elif status == "pending":
-        query = query.filter(PlacementDrive.status == "pending")    
+        query = query.filter(PlacementDrive.status == "pending")
     else:
         query = query.filter(False)
 
-    # search filter (THIS is the only thing you wanted to add)
     if search:
         query = query.filter(
             PlacementDrive.job_title.ilike(f"%{search}%")
         )
 
-    drives = query.all()   # ← execute ONCE
+    drives = query.order_by(PlacementDrive.application_deadline.desc()).all()
 
     return render_template(
         "all_drives.html",
         drives=drives,
         status=status,
-        search=search
+        search=search,
+        current_date=current_date
     )
 
 @app.route("/all/applications")
@@ -1055,13 +1155,20 @@ def drive_chart():
     if current_user.role != "admin":
         return "Unauthorized", 403
 
+    today = date.today()
+
     statuses = ["approved", "pending", "rejected"]
 
     values = []
     labels = []
 
     for status in statuses:
-        count = PlacementDrive.query.filter_by(status=status).count()
+        count = PlacementDrive.query.filter(
+            PlacementDrive.status == status,
+            PlacementDrive.is_active == True,
+            PlacementDrive.application_deadline >= today
+        ).count()
+
         if count > 0:
             values.append(count)
             labels.append(status.capitalize())
@@ -1089,7 +1196,14 @@ def salary_chart():
     if current_user.role != "admin":
         return "Unauthorized", 403
 
-    drives = PlacementDrive.query.all()
+    today = date.today()
+
+    drives = PlacementDrive.query.filter(
+        PlacementDrive.status == "approved"
+    ).filter(
+        (PlacementDrive.is_active == True) |
+        (PlacementDrive.application_deadline < today)
+    ).all()
 
     ranges = {
         "<5": 0,
@@ -1100,7 +1214,7 @@ def salary_chart():
 
     for drive in drives:
         try:
-            salary = float(drive.salary.split()[0])  # handles "10 LPA"
+            salary = float(drive.salary.split()[0])
 
             if salary < 5:
                 ranges["<5"] += 1
@@ -1120,7 +1234,7 @@ def salary_chart():
     plt.figure(figsize=(6,4))
 
     plt.bar(labels, values)
-    plt.title("Salary Distribution (LPA)")
+    plt.title("Salary Distribution (Approved Drives)")
     plt.xlabel("Salary Range")
     plt.ylabel("Number of Drives")
 

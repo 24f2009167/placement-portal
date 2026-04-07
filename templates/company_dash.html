@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Company Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
     <style>
     .sidebar a {
          display: block;
@@ -19,204 +20,227 @@
     .sidebar{
        background: linear-gradient(180deg, #0000006d, #485b79c6);
     }
-    .navbar{
-      background: linear-gradient(rgb(32, 49, 78));
-    }
     body{
-      background: linear-gradient(540deg,  rgb(35, 50, 62));
+      background: linear-gradient(540deg, rgb(35, 50, 62));
     }
     .card {
-    border-radius: 10px;
-    border: none;
-
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 15px;
-  background: rgb(255, 255, 255);
-  margin: 5px 10px;
-  padding: 8px 10px;
-  transition: 0.25s ease;
-}
-
-.list-group-item:hover {
-  background: rgba(102, 118, 126, 0.55);
-  transform: translateX(4px);
-}
-.list-group {
-  margin-top: 2rem;
-  border-radius: 12px;
-  background: rgb(189, 203, 212);
-  /* margin: 5px 10px; */
-  padding: 8px 10px;
-  transition: 0.25s ease;
-
-
-}
-.action-card {
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  min-height: 350px;
-}
-
-.custom-btn-dark {
-  background: #7b7bb1;
-  color: white;
-  border-radius: 8px;
-  padding: 10px;
-}
-
-.custom-btn-dark:hover {
-  background: #9999b686;
-}
-
-.custom-btn-primary {
-  background: linear-gradient(90deg, #3e2f50, #ad63a2);
-  color: white;
-  border-radius: 5px;
-  padding: 10px;
-  border: none;
-}
-
-.custom-btn-primary:hover {
-  opacity: 0.9;
-}
+      border-radius: 10px;
+      border: none;
+      box-shadow: 10px 10px 20px rgba(0,0,0,0.2), -5px -5px 15px rgba(255,255,255,0.1);
+    }
+    .list-group-item {
+      border-radius: 20px;
+      background: #fff;
+      margin: 8px 0;
+      width: 100%;
+      padding: 12px 16px;
+      transition: 0.25s ease;
+    }
+    .list-group-item:hover {
+      transform: translateY(-2px);
+    }
+    .list-group {
+      margin-top: 2rem;
+      background: transparent;
+      padding: 0;
+      width: 100%;
+      border-radius: 12px;
+    }
+    .action-card {
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      min-height: 350px;
+    }
+    .custom-btn-dark {
+      background: #7b7bb1;
+      color: white;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .custom-btn-dark:hover {
+      background: #9999b686;
+    }
+    .custom-btn-primary {
+      background: linear-gradient(90deg, #3e2f50, #ad63a2);
+      color: white;
+      border-radius: 5px;
+      padding: 10px;
+      border: none;
+    }
+    .custom-btn-primary:hover {
+      opacity: 0.9;
+    }
     .nav-link{
       display: block;
       padding: 12px 15px;
       color: white;
-      transition:0.3s;
       border-radius: 15px;
     } 
-    .nav-link {
-    transition: all 0.2s ease-in-out;
+    .nav-link.active {
+      background-color: #536f9a;
+      color: white !important;
+    } 
+    .glass-card {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  backdrop-filter: blur(10px);
 }
-.nav-link.active {
-    background-color: #536f9a;
-    color: white !important;
-    padding-left: 12px;
-} 
-  </style>
+    </style>
 </head>
 <body>
-    <div class="container-fluid">
-  <div class="row min-vh-100">
+<div class="container-fluid">
+<div class="row min-vh-100">
 
-    <!-- Sidebar -->
-    <div class="sidebar col-md-3 col-lg-2 bg-dark text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
-
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/company/dashboard" class=" nav-link active text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/drive/company" class=" nav-link text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/application/company" class="nav-link text-white">📄 Applications </a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/students/company" class="nav-link text-white">🎓 Students </a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
-      </ul>
-    </div>
+<div class="sidebar col-md-3 col-lg-2 text-white p-3">
+  <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
+  <ul class="nav flex-column gap-2">
+    <li class="nav-item">
+      <a href="/company/dashboard" class="nav-link active text-white">⚙️ Dashboard</a>
+    </li>
+    <li class="nav-item">
+      <a href="/drive/company" class="nav-link text-white">💼 Drives</a>
+    </li>
+    <li class="nav-item">
+      <a href="/application/company" class="nav-link text-white">📄 Applications</a>
+    </li>
+    <li class="nav-item">
+      <a href="/all/students/company" class="nav-link text-white">🎓 Students</a>
+    </li>
+    <li class="nav-item">
+      <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
+    </li>
+  </ul>
+</div>
 
 <div class="col-md-9 col-lg-10 p-4">
 
-  <div class="row mt-2">
-
-  <!-- LEFT SIDE -->
-    <div class="col-md-8">
-
-    <div class="d-flex align-items-center gap-2 mb-3">
-      <h1><i class="bi bi-buildings text-white "></i></h1>
-      <h1 class="text-white">Welcome, {{ company.company_name }}</h1>
-    </div>
-  
-    <div class=" text-white mb-3" style="font-size: large;">
-      Manage placement drives & applications
-    </div>
-
-    <!-- Stats cards -->
-    <div class="d-flex gap-5" style="margin-top: 3rem; height: 10rem;">
-      <div class="card p-4 stat-card" style="width: 22rem; background-color: #ffffff;">
-        <h2 class="fw-bold mt-3">{{ drives|length }}</h2>
-        <p class="mb-0">Active Drives</p>
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
 
-      <div class="card p-4 stat-card" style="width: 22rem; background-color: #ffffff;">
-        <h2 class="fw-bold mt-3">{{ applications|length }}</h2>
-        <p class="mb-0">Total Applications</p>
-      </div>
-    </div>
+<div class="row mt-2">
 
-    <!-- Drives list -->
-    <div class="text-white mt-4">
-      <h4>Here are your active placement drives</h4>
-    </div>
+<div class="col-md-8">
 
-    <div class="list-group list-group-flush">
-      {% if drives %}
-        {% for drive in drives %}
-          <a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path }}"
-             class="flex-grow-1 text-decoration-none text-dark">
-            <div class="list-group-item">
-            <div class="fw-bold">
-              Job Title:
-              <div style="font-weight: normal;">{{ drive.job_title }}</div>
-            </div>
+<div class="d-flex align-items-center gap-2 mb-3">
+  <h1><i class="bi bi-buildings text-white"></i></h1>
+  <h1 class="text-white">Welcome, {{ company.company_name }}</h1>
+</div>
 
-            <div class="fw-bold">
-              Application Deadline:
-              <div style="font-weight: normal;">{{ drive.application_deadline }}</div>
-            </div>
-            </div>
-          </a>
-        {% endfor %}
-      {% else %}
-        <div class="list-group-item text-center text-muted">
-          No placement drives available right now.
-        </div>
-      {% endif %}
-    </div>
+<div class="text-white mb-3" style="font-size: large;">
+  Manage placement drives & applications
+</div>
 
+<div class="d-flex gap-5" style="margin-top: 3rem; height: 10rem;">
+  <div class="card p-4" style="width: 22rem; background-color: #ffffff;">
+    <h2 class="fw-bold mt-3">{{ drives|length }}</h2>
+    <p class="mb-0">Active Drives</p>
   </div>
 
-  <!-- RIGHT SIDE (TALL CARD) -->
-  <div class="col-md-4">
-
-    <div class="card action-card p-4">
-
-      <div class="d-flex align-items-center gap-2 mb-3"> <i class="bi bi-buildings"></i><h5 class="fw-bold m-0">{{ company.company_name }}</h5></div>
-
-      <p class="text-muted small mb-4">
-        Manage your company profile and create placement drives.
-      </p>
-      <p>Company Name: {{ company.company_name }}</p>
-      <p>HR Name: {{ company.hr_name }}</p>
-
-      <div class="d-grid gap-3">
-        <a href="/edit/company/details" class="btn custom-btn-dark">
-          Edit Details
-        </a>
-
-        <a href="/company/create_drive" class="btn custom-btn-primary">
-          + Create Drive
-        </a>
-      </div>
-
-    </div>
-
+  <div class="card p-4" style="width: 22rem; background-color: #ffffff;">
+    <h2 class="fw-bold mt-3">{{ applications|length }}</h2>
+    <p class="mb-0">Total Applications</p>
   </div>
+</div>
 
 </div>
+
+<div class="col-md-4">
+
+<div class="card action-card p-4">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-buildings"></i>
+    <h5 class="fw-bold m-0">{{ company.company_name }}</h5>
+  </div>
+
+  <p class="text-muted small mb-4">
+    Manage your company profile and create placement drives.
+  </p>
+
+  <p>Company Name: {{ company.company_name }}</p>
+  <p>HR Name: {{ company.hr_name }}</p>
+
+  <div class="d-grid gap-3">
+    <a href="/edit/company/details" class="btn custom-btn-dark">
+      Edit Details
+    </a>
+    <a href="/company/create_drive" class="btn custom-btn-primary">
+      + Create Drive
+    </a>
+  </div>
+</div>
+
+</div>
+
+</div>
+
+<div class="row">
+<div class="col-12">
+
+<div class="glass-card mt-4">
+
+<div class="fw-bold mb-3 text-white">
+  <h4>Here are your active placement drives</h4>
+</div>
+
+<div class="list-group list-group-flush">
+{% if drives %}
+  {% for drive in drives %}
+
+  <div class="list-group-item">
+
+    <div class="d-flex justify-content-between align-items-center">
+
+      <div>
+        <div class="fw-bold">
+          <i class="bi bi-rocket-takeoff me-2"></i>{{ drive.job_title }}
+        </div>
+
+        <div class="text-muted small mt-1">
+          <i class="bi bi-calendar-event me-1"></i>{{ drive.application_deadline }} |
+          <i class="bi bi-wallet me-1"></i>{{ drive.salary }}
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+
+        <a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path }}"
+           class="btn btn-dark btn-sm rounded-pill px-4 py-2">
+          View<i class="bi bi-box-arrow-up-right ms-2"></i>
+        </a>
+
+      </div>
+
     </div>
+
+  </div>
+
+  {% endfor %}
+{% else %}
+  <div class="list-group-item text-center text-muted">
+    No placement drives available right now.
+  </div>
+{% endif %}
+
+</div>
+
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
 </body>
 </html>

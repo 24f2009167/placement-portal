@@ -1,127 +1,223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Company Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Drives</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+<style>
+.sidebar a {
+  display: block;
+  padding: 12px 20px;
+  transition: transform 0.2s ease;
+}
+.sidebar a:hover {
+       transform: translateX(8px) scale(1.05);
       background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-      background: linear-gradient(180deg, #0000006d, #485b79c6);
-    }
-
-    body{
-      background: linear-gradient(540deg,  rgb(35, 50, 62));
-    }
-    
+}
+.sidebar {
+   background: linear-gradient(180deg, #0000006d, #485b79c6);
+}
+body {
+  background: linear-gradient(540deg, rgb(35, 50, 62));
+}
+.card {
+  background: #e5e7ebbd;
+  border-radius: 20px;
+  border: none;
+  box-shadow: 10px 10px 20px rgba(0,0,0,0.2), -5px -5px 15px rgba(255,255,255,0.1);
+}
 .list-group-item {
-  background: rgba(255, 255, 255, 0.849);
-  margin: 5px 10px;
-  padding: 8px 10px;
-  transition: 0.25s ease;
-}
-
-.list-group-item:hover {
-  background: rgb(148, 177, 202);
-  transform: translateX(4px);
-}
-.list-group-flush{
-  margin-top: 2rem;
   border-radius: 12px;
-  background: rgb(156, 178, 196);
-  /* margin: 5px 10px; */
-  padding: 8px 10px;
+  background: rgb(255, 255, 255);
+  margin: 8px 12px;
+  padding: 10px 12px;
   transition: 0.25s ease;
 }
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
-    .nav-link {
-    transition: all 0.2s ease-in-out;
+.list-group-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+}
+.nav-link {
+  display: block;
+  padding: 12px 15px;
+  color: white;
+  border-radius: 15px;
 }
 .nav-link.active {
-    background-color:#536f9a;
-    color: white !important;
-    padding-left: 12px;
-} 
-
-  </style>
+  background-color:#536f9a;
+  color: white !important;
+}
+.glass-input {
+  background: #ffffff;
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: none;
+}
+.glass-select {
+  background: #ffffff;
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: none;
+}
+#btn{
+  background: linear-gradient(135deg, #4b0d58, #c1a6d9);
+}
+#btn:hover{
+  transition: transform 0.2s ease;
+  transform: translateY(-3px);
+}
+</style>
 </head>
+
 <body>
-    <div class="container-fluid">
+
+<div class="container-fluid">
   <div class="row min-vh-100">
 
-    <!-- Sidebar -->
-    <div class="sidebar col-md-3 col-lg-2 bg-dark text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
+    <div class="sidebar col-md-3 col-lg-2 text-white p-3">
+    <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
 
       <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/company/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/drive/company" class=" nav-link active text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/application/company" class="nav-link text-white">📄 Applications </a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/students/company" class="nav-link text-white">🎓 Students </a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
+      <li class="nav-item">
+      <a href="/company/dashboard" class="nav-link text-white">⚙️ Dashboard</a>
+      </li>
+      <li class="nav-item">
+      <a href="/drive/company" class="nav-link active text-white">💼 Drives</a>
+      </li>
+      <li class="nav-item">
+      <a href="/application/company" class="nav-link text-white">📄 Applications</a>
+      </li>
+      <li class="nav-item">
+      <a href="/all/students/company" class="nav-link text-white">🎓 Students</a>
+      </li>
+      <li class="nav-item">
+      <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
+      </li>
       </ul>
     </div>
 
-<div class="col-md-9 col-lg-10 p-4">
+    <div class="col-md-9 col-lg-10 p-4">
 
-    <div class="text-white mb-3" style="font-size: large;">
-      Here are the drives created by your company
+      <nav class="navbar navbar-light bg-light rounded-pill shadow-sm mb-4 px-3">
+      <div class="container-fluid">
+
+      <span class="navbar-brand fw-bold text-dark fs-4">
+      <i class="bi bi-briefcase-fill me-1"></i> Your Drives
+      </span>
+
+      <a href="/company/create_drive?next={{ request.full_path }}" class="btn rounded-pill text-white px-3 py-2" id="btn">
+      <i class="bi bi-plus-circle me-1"></i> Create Drive
+      </a>
+
     </div>
+    </nav>
 
-    <div class="list-group list-group-flush">
-      {% if drives %}
-        {% for drive in drives %}
-          <a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.path }}"
-             class="flex-grow-1 text-decoration-none text-dark">
-            <div class="list-group-item">
-            <div class="fw-bold">
-              Job Title:
-              <div style="font-weight: normal;">{{ drive.job_title }}</div>
-            </div>
+<div class="card-body mb-3">
+<form method="GET" action="/drive/company" class="d-flex flex-wrap gap-3 align-items-center">
 
-            <div class="fw-bold">
-              Application Deadline:
-              <div style="font-weight: normal;">{{ drive.application_deadline }}</div>
-            </div>
-            </div>
-          </a>
-        {% endfor %}
-      {% else %}
-        <div class="list-group-item text-center text-muted">
-          No placement drives available right now.
-        </div>
-      {% endif %}
-    </div>
+<input type="text" name="search" class="glass-input" placeholder="Search drive by name" style="max-width: 250px;">
 
-  </div>
+<select name="status" class="glass-select" style="max-width: 180px;">
+<option value="">All</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+<option value="pending">Pending</option>
+<option value="false">Closed</option>
+</select>
+
+<button type="submit" class="btn btn-success">Search</button>
+
+</form>
+</div>
+
+<div class="card">
+
+<div class="card-header fw-bold">
+Drives Created by Your Company
+</div>
+
+<div class="list-group list-group-flush">
+
+{% if drives %}
+{% for drive in drives %}
+
+<div class="list-group-item">
+
+<div class="d-flex justify-content-between align-items-center">
+
+<div>
+<div class="fw-bold">
+<i class="bi bi-rocket-takeoff me-1"></i> {{ drive.job_title }}
+</div>
+
+<div class="text-muted small mt-1">
+<i class="bi bi-calendar-event me-1"></i> {{ drive.application_deadline }} |
+<i class="bi bi-wallet2 me-1"></i> {{ drive.salary }}
+</div>
+</div>
+
+<div class="d-flex align-items-center gap-2">
+
+{% if drive.status == "approved" %}
+<span class="badge rounded-pill border border-success text-success px-3 py-2">Approved</span>
+{% elif drive.status == "rejected" %}
+<span class="badge rounded-pill border border-danger text-danger px-3 py-2">Rejected</span>
+{% else %}
+<span class="badge rounded-pill border border-warning text-warning px-3 py-2">Pending</span>
+{% endif %}
+<div class="d-flex align-items-center gap-2">
+
+  {% if drive.is_active == True and drive.application_deadline >= current_date %}
+    
+    <span class="badge rounded-pill border border-success text-success px-3 py-2">
+      Active
+    </span>
+
+    <form method="POST" action="/company/drive/{{ drive.drive_id }}/close">
+      <button class="btn btn-danger btn-sm rounded-pill">
+        Close
+      </button>
+    </form>
+
+  {% else %}
+
+    <span class="badge rounded-pill border border-secondary text-secondary px-3 py-2">
+      Closed
+    </span>
+
+  {% endif %}
 
 </div>
-    </div>
+<a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path }}"
+class="btn btn-dark rounded-pill px-3">
+View Details <i class="bi bi-box-arrow-up-right ms-1"></i>
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+{% else %}
+<div class="list-group-item text-center text-muted">
+No placement drives available right now.
+</div>
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+</div>
+
 </body>
 </html>

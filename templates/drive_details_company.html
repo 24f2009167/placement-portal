@@ -6,13 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-      <style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
     body{
-      background: linear-gradient(2deg, rgb(159, 201, 228), rgb(55, 78, 92));
-      min-height: 100vh;
+      background: linear-gradient(135deg, rgb(35, 50, 62), rgb(76, 89, 103));
+      min-height: 95vh;
     }
     .card {
-    background: #e5e7ebc4;
+    background: #ffffff;
     border-radius: 20px;
     border: none;
 
@@ -20,6 +21,15 @@
       10px 10px 20px rgba(0,0,0,0.2),
       -5px -5px 15px rgba(255,255,255,0.1);
 }
+    .big-icon {
+      color: rgba(255, 255, 255, 0.637);
+    }
+
+    @media (min-width: 768px) {
+      .big-icon {
+        font-size: 250px;
+      }
+    }
   </style>
 </head>
 
@@ -27,8 +37,8 @@
 
 <div class="container mt-5">
 
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="fw-bold text-white">Drive Details </h4>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold text-white mx-5"><i class="bi bi-briefcase me-2"></i>Drive Details </h3>
     {%if next_url%}
        <a href="{{next_url}}" class="btn btn-outline-light">
         Back
@@ -40,39 +50,42 @@
     {%endif%}   
   </div>
 
-  <div class="card">
-    <div class="card-body">
+  <div class="d-flex row align-items-center gap-4">
 
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold">Company Name</div>
-        <div class="col-md-8">{{ drive.company.company_name }}</div>
-      </div>
+    <div class="col-4 text-center mb-4 mb-md-0">
+      <i class="bi bi-briefcase-fill big-icon"></i>
+    </div>
 
+    <div class="col-md-7">
+
+      <div class="card p-4">
       <div class="row mb-3">
-        <div class="col-md-4 fw-bold">Job Title</div>
+        <div class="col-md-4 fw-bold"><i class="bi bi-briefcase-fill me-1"></i>Job Title</div>
         <div class="col-md-8">{{ drive.job_title }}</div>
       </div>
       <div class="row mb-3">
-        <div class="col-md-4 fw-bold">Job Description</div>
+        <div class="col-md-4 fw-bold"><i class="bi bi-file-earmark-fill me-1"></i>Job Description</div>
         <div class="col-md-8">{{ drive.job_description }}</div>
       </div>
 
       <div class="row mb-3">
-        <div class="col-md-4 fw-bold">Eligibility Criteris</div>
+        <div class="col-md-4 fw-bold"><i class="bi bi-list-check me-1"></i>Eligibility Criteris</div>
         <div class="col-md-8">{{ drive.eligibility_criteria}}</div>
       </div>
 
       <div class="row mb-3">
-        <div class="col-md-4 fw-bold">Deadline</div>
+        <div class="col-md-4 fw-bold"><i class="bi bi-calendar-event me-1"></i>Deadline</div>
         <div class="col-md-8">{{ drive.application_deadline}}</div>
       </div>
 
       <div class="row mb-3">
-        <div class="col-md-4 fw-bold">Salary</div>
+        <div class="col-md-4 fw-bold"><i class="bi bi-wallet2 me-1"></i>Salary</div>
         <div class="col-md-8">{{ drive.salary }}</div>
       </div>
     </div>
   </div>
-</div>  
+
+</div>
+
 </body>
 </html>

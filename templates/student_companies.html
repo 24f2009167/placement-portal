@@ -1,212 +1,439 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Student Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Companies | Student Portal</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
     <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-       background: linear-gradient(180deg, #22212172, #15274392);
-    }
-    .navbar{
-       background: linear-gradient(rgba(39, 45, 56, 0.829));
-    }
-    body{
-      background: linear-gradient(540deg,  rgba(63, 85, 103, 0.909));
-    }
-    .glass-select {
-      background: #ffffff;
-      color: rgb(0, 0, 0); 
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input {
-      background: #ffffff;
-      color: black;
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input:focus,
-    .glass-select:focus {
-      box-shadow:
-        0 0 10px rgba(96, 165, 250, 0.5),
-        0 0 20px rgba(96, 165, 250, 0.4);
-    }
-    .card {
-    background: #e5e7eb7e;
-    border-radius: 20px;
-    border: none;
+        * {
+            box-sizing: border-box;
+        }
 
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 12px;
-  background: rgb(255, 255, 255);
-  margin: 5px 10px;
-  padding: 8px 10px;
-  transition: 0.25s ease;
-}
+        body {
+            font-family: 'Inter', sans-serif;
+        }
 
-.list-group-item:hover {
-  background: rgba(255, 255, 255, 0.509);
-  transform: translateX(4px);
-}
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
+        .companies-page {
+            width: 100%;
+            padding: 28px;
+        }
 
+        .companies-heading {
+            margin-bottom: 25px;
+        }
 
-.nav-link.active {
-    background-color: #6297eba8;
-    color: white !important;
-    padding-left: 12px;
-    border-radius: 15px;
-} 
-</style> 
- 
+        .companies-heading h1 {
+            color: #202b42;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .companies-heading p {
+            color: #7d879b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .companies-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 17px;
+            margin-bottom: 25px;
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 15px;
+        }
+
+        .company-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .company-search input {
+            flex: 1;
+            min-width: 0;
+            height: 43px;
+            padding: 0 14px;
+            border: 1px solid #e8eaf2;
+            border-radius: 9px;
+            background: #fafaff;
+            color: #202b42;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .company-search input:focus {
+            border-color: #8279ed;
+            box-shadow: 0 0 0 3px rgba(130, 121, 237, 0.12);
+        }
+
+        .company-search button {
+            height: 43px;
+            padding: 0 19px;
+            border: none;
+            border-radius: 9px;
+            background: #8279ed;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .company-search button:hover {
+            background: #7167df;
+        }
+
+        .companies-count {
+            color: #7d879b;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .companies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .company-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 21px;
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 17px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .company-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(32, 43, 66, 0.08);
+        }
+
+        .company-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .company-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 22px;
+        }
+
+        .company-label {
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #e8f8ef;
+            color: #218653;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .company-name {
+            color: #202b42;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+            margin-bottom: 17px;
+        }
+
+        .company-detail {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: #f7f7fc;
+            color: #69748a;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .company-detail i {
+            color: #8279ed;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .company-detail span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .company-details-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            margin-top: auto;
+            border-radius: 9px;
+            background: #8279ed;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .company-details-button:hover {
+            background: #7167df;
+            color: #fff;
+        }
+
+        .companies-empty {
+            grid-column: 1 / -1;
+            padding: 55px 20px;
+            text-align: center;
+            background: #fff;
+            border: 1px dashed #dfe1ed;
+            border-radius: 16px;
+        }
+
+        .companies-empty i {
+            display: block;
+            margin-bottom: 12px;
+            color: #a6a2e9;
+            font-size: 38px;
+        }
+
+        .companies-empty h3 {
+            color: #303b52;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .companies-empty p {
+            color: #8992a5;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        @media (max-width: 1100px) {
+            .companies-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .companies-page {
+                padding: 18px;
+            }
+
+            .companies-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .company-search {
+                max-width: none;
+            }
+
+            .companies-heading h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .company-search {
+                flex-wrap: wrap;
+            }
+
+            .company-search button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container-fluid">
-  <div class="row min-vh-100">
+<div class="student-app">
+    <div class="student-layout">
 
-    <!-- side navbar -->
-    <div class="sidebar col-md-3 col-lg-2  text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Student Panel</h5>
+        <!-- Sidebar -->
+        <aside class="student-sidebar">
 
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/student/dashboard" class="nav-link text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/companies" class="nav-link active text-white">🏛️ Companies</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/drives" class="nav-link text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/application" class="nav-link text-white">📄 Application Status</a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-      </ul>
-    </div>
+            <div class="student-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>Student Panel</span>
+            </div>
 
-    <!-- main content -->
-    <div class="col-md-9 col-lg-10 p-4">
-      <nav class="navbar navbar-expand-lg navbar-light bg-light mx-1 rounded-pill shadow-sm">
-            <div class="container">
-              
+            <div class="student-sidebar-label">MENU</div>
 
-              <a class="portal-title navbar-brand fw-bold text-white fs-4"><i class="bi bi-buildings"></i> Companies</a>
+            <nav class="student-sidebar-nav">
+
+                <a href="/student/dashboard" class="student-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/student/companies" class="student-nav-link active">
+                    <i class="bi bi-buildings"></i>
+                    <span>Companies</span>
+                </a>
+
+                <a href="/student/drives" class="student-nav-link">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/student/application" class="student-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Application Status</span>
+                </a>
+
+            </nav>
+
+            <div class="student-sidebar-bottom">
+                <a href="/logout" class="student-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="student-main">
+
+            <div class="companies-page">
+
+                <div class="companies-heading">
+                    <h1>Companies</h1>
+                    <p>Explore registered companies and learn more about potential employers.</p>
+                </div>
+
+                <!-- Search -->
+                <div class="companies-toolbar">
+
+                    <form method="GET"
+                          action="/student/companies"
+                          class="company-search">
+
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Search companies by name..."
+                            value="{{ search if search else '' }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="status"
+                            value="{{ status if status else 'approved' }}"
+                        >
+
+                        <button type="submit">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </button>
+
+                    </form>
+
+                    <div class="companies-count">
+                        <i class="bi bi-buildings me-1"></i>
+                        {{ companies|length }} companies found
+                    </div>
+
+                </div>
+
+                <!-- Company Cards -->
+                <div class="companies-grid">
+
+                    {% if companies %}
+
+                        {% for company in companies %}
+
+                            <div class="company-card">
+
+                                <div class="company-card-top">
+
+                                    <div class="company-icon">
+                                        <i class="bi bi-buildings"></i>
+                                    </div>
+
+                                    <span class="company-label">
+                                        Approved
+                                    </span>
+
+                                </div>
+
+                                <div class="company-name">
+                                    {{ company.company_name }}
+                                </div>
+
+                                <div class="company-detail">
+                                    <i class="bi bi-envelope"></i>
+                                    <span>
+                                        {{ company.email or "Email not available" }}
+                                    </span>
+                                </div>
+
+                                <div class="company-detail">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span>
+                                        {{ company.location or "Remote / Location not specified" }}
+                                    </span>
+                                </div>
+
+                                <a
+                                    href="/student/company/{{ company.company_id }}?next={{ request.full_path | urlencode }}"
+                                    class="company-details-button"
+                                >
+                                    View Company Details
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </a>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="companies-empty">
+                            <i class="bi bi-buildings"></i>
+                            <h3>No companies found</h3>
+                            <p>Try another company name or check back later for new companies.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
 
             </div>
-          </nav>
 
-        <!--This is the search bar-->  
-        <div class="card-body my-4 mx-1">
-          <form method="GET" action="/student/companies" class="d-flex flex-wrap gap-3 align-items-center">
-            <!-- input -->
-             
-            <input
-              type="text"
-              name="search"
-              class="glass-input"
-              placeholder="Search company by name"
-              style="max-width: 300px;"
-            >
-            <!-- submit -->
-            <button type="submit" class="btn btn-success">
-              Search
-            </button>
-
-          </form>
-      </div>
-
-
-<!-- companies list -->
-<div class="card mt-4">
-  <div class="card-header fw-bold">
-    Companies
-  </div>
-
-  <div class="list-group list-group-flush">
-
-{% if companies %}
-  {% for company in companies %}
-
-  <div class="list-group-item p-3 rounded-3">
-
-    <div class="d-flex justify-content-between align-items-center">
-
-      <!-- LEFT SIDE -->
-      <div class="d-flex flex-column gap-2">
-
-        <!-- Top row -->
-        <div class="d-flex align-items-center gap-2">
-
-          <div class="fw-bold">
-            <i class="bi bi-buildings me-1"></i>{{ company.company_name }}
-          </div>
-        </div>
-          <div class="d-flex gap-1 text-muted small">
-
-          <span>
-            <i class="bi bi-envelope me-1"></i>
-            {{ company.email or "N/A" }} |
-          </span>
-
-          <span>
-            <i class="bi bi-geo-alt"></i>
-            {{ company.location or "Remote" }}
-          </span>
-
-        </div>
-
-      </div>
-            <a href="/student/company/{{ company.company_id }}?next={{request.full_path}}"
-         class="btn btn-dark rounded-pill px-3">
-        View Details<i class="bi bi-box-arrow-up-right ms-2"></i>
-      </a>
+        </main>
 
     </div>
-
-  </div>
-
-  {% endfor %}
-{% else %}
-  <div class="list-group-item text-center text-muted">
-    No Companies found
-  </div>
-{% endif %}
-
-
-  </div>
 </div>
-</div>
+
 </body>
 </html>
 

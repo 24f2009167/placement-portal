@@ -1,274 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Company Register</title>
-   <!-- <link rel="stylesheet" href="/static/style.css"> -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
-  <style>
-#main{
-    border: 2px solid black;
-    position: relative;
-    min-height: 100vh;
-    background: linear-gradient(
-        449deg,
-        rgb(0, 0, 0),
-        rgba(78, 78, 116, 0.795),
-        rgb(0, 0, 0)
-    );  
-}
-.input-group-custom {
-  position: relative;
-  margin-bottom: 18px;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-.register-btn {
-  width: 100%;
-  padding: 14px;
-  border-radius: 14px;
-  border: none;
+    <title>Company Registration | Placement Portal</title>
 
-  background: #ffffff;
-  color: #796de7;
-  font-weight: bold;
-  letter-spacing: 1px;
-
-}
-.register-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-}
-
-
-.input-group-custom input {
-  width: 100%;
-  padding: 14px 16px 14px 46px;
-  border-radius: 14px;
-  border: none;
-  outline: none;
-
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
-  font-size: 15px;
-
-  transition: all 0.3s ease;
-}
-
-.input-group-custom input::placeholder {
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.input-group-custom input:focus {
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
-}    
-      
-#form-body {
-    width: 100%;
-    max-width: 450px;
-    
-    height: auto;
-    /* margin: auto; */
-    margin-top: 10vh;
-    padding: 20px; 
-    border-radius: 16px;
-    border: none;
-    background: linear-gradient(
-        rgb(45, 48, 54),
-        rgba(220, 190, 190, 0.85)
-    ) ;
-
-    box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.12),
-        0 2px 6px rgba(0, 0, 0, 0.984);
-
-
-}
-.left-content {
- width: 42%;
- background: rgba(0, 0, 0, 0.15);
- text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
- padding: 40px;
- border-radius: 16px;
- backdrop-filter: blur(2px);
- margin: 0;
-
-}
-
-.left-content h1 {
-  font-size: 3rem;
-  font-weight: 700;
-  margin-bottom: 20px;
-  color: #ffffff;
-}
-
-.left-content p {
-  font-size: 1.1rem;
-  margin-bottom: 20px;
-  opacity: 0.9;
-  color: rgba(255, 255, 255, 0.9);
-  margin-top: 70px
-
-}
-
-.left-content ul {
-  list-style: none;
-  padding: 0;
-  color: #ffffff;
-}
-
-.left-content li {
-  font-size: 1rem;
-  margin-bottom: 10px;
-}
-.content-wrapper {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: calc(100vh - 120px);
-  padding: 0px 60px;
-  gap: 60px;
-}
-.input-group-custom select {
-  width: 100%;
-  padding: 14px 16px 14px 46px;
-  border-radius: 14px;
-  border: none;
-  outline: none;
-
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
-  font-size: 15px;
-
-  appearance: none;
-  cursor: pointer;
-}
-
-.input-group-custom select:focus {
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
-}
-
-
-.input-group-custom select option {
-  color: #ffffff;
-}
-@media (max-width: 768px) {
-  .content-wrapper {
-    flex-direction: column;
-    padding: 20px;
-    gap: 30px;
-  }
-
-  .left-content {
-    width: 100%;
-    text-align: center;
-  }
-
-  #form-body {
-    width: 100%;
-  }
-}
-  </style>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='registration.css') }}">
 </head>
+
 <body>
-  <div id="main">
-          <!-- <nav class="navbar navbar-expand-lg navbar-light bg-light mx-4 mt-4 rounded-pill shadow-sm">
-          <div class="container">
-              
 
-          <a class="portal-title navbar-brand fw-bold fs-4">Placement Portal</a>
+<div class="registration-screen">
 
+    <div class="registration-window">
 
-          <div class="collapse navbar-collapse">
-            <ul class="navbar-nav ms-auto d-flex align-items-center"> 
-              <li class="nav-item">
-                  <span class="align-self-center me-2" style="color:#000000;">Already a user?</span>
-                </li>     
-                <li class="nav-item">
-                  <a class="nav-link fw-bold btn btn-light" href="/login" style="color: #8993df;">Login</a>
-                </li>
-            </ul>
-          </div>
+        <header class="registration-topbar">
+            <a href="/login" class="registration-logo">
+                Placement<span>Portal.</span>
+            </a>
 
-      </div>
-      </nav> -->
-      <div class="content-wrapper">    
-      <div class="left-content mt-4">
-        <h1>Create your company account.<br>Why register?</h1>
+            <a href="/login" class="login-link">
+                Already registered? Login
+            </a>
+        </header>
 
-        <p>
-            Access a pool of skilled and motivated students<br>
+        <main class="registration-content">
 
-            Post internships and full-time job opportunities<br>
+            <section class="registration-intro">
 
-            Shortlist and manage applications easily<br>
+                <div class="registration-eyebrow">
+                    Company Registration
+                </div>
 
-            Track hiring progress in one place
-        </p>
+                <h1>
+                    Find talent.<br>
+                    Build your <span>future.</span>
+                </h1>
 
-        <ul>
-          <li>✔ Companies - Discover and hire top talent</li>
-        </ul>
-      </div>
-      <div id="form-body" class="mx-2 mx-md-4 mt-4">
-        <form action="/register/company" method="post">
-        <div class="input-group-custom">  
-        <div class="text-center">
-          <h1 class="fw-bold" style="color: #ffffff;">Welcome!</h1>
-          <h5 class="fw-bold" style="color: #ffffff;">Please Register</h5>
-        </div>
-        <div class="mb-2">
-          <span class="input-icon">🏛️</span>
-            <label for="name" class="form-label fw-bold my-2" style="color: #ffffff;">COMPANY NAME</label>
-            <input type="text" class="form-control"  name="company_name" placeholder="Company Name">
-        </div>
-        <div class="mb-3">
-          <span class="input-icon">✉️</span>
-            <label for="name" class="form-label fw-bold" style="color: #ffffff;">OFFICIAL EMAIL</label>
-            <input type="text" class="form-control"  name="email" placeholder="Email">
-          </div>
-          <div class="mb-3">
-            <span class="input-icon">🔒</span>
-            <label for="name" class="form-label fw-bold" style="color: #ffffff;">PASSWORD</label>
-            <input type="password" class="form-control"  name="password" placeholder="Password">
-          </div>
-          <div class="row">
-          <div class="col-md-6 mb-3">
-            <span class="input-icon">👤</span>
-            <label class="form-label fw-bold" style="color: #ffffff;">HR NAME</label>
-            <input type="text" class="form-control" name="hr_name" required placeholder="HR Name">
-          </div>
-          <div class="col-md-6 mb-3">
-            <span class="input-icon">🌐</span>
-            <label class="form-label fw-bold" style="color: #ffffff;">WEBSITE</label>
-            <input type="url" class="form-control" name="website" required placeholder="URL">
-          </div>
-        </div>
-          <div class="text-center">
-            <button class="register-btn">REGISTER</button>
-          </div>
-          <div class="text-center my-2">
-            Already Registered?<a class="mx-1" href="/login">Login</a>
-          </div>
-          {% with messages = get_flashed_messages() %}
-          {% if messages %}
-              <div>
-                {% for message in messages %}
-                  <div class = "alert alert-warning alert-dismissible fade show text-center my-3">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                  </div>
-                  {% endfor %}    
-              </div>
-            {% endif %}
-          {% endwith %} 
-        </form>
-      </div>
+                <p>
+                    Join our placement network and connect with
+                    talented students. Create your company account
+                    to begin your recruitment journey.
+                </p>
+
+                <div class="registration-benefits">
+
+                    <div class="registration-benefit">
+                        <span class="benefit-check">✓</span>
+                        Access a pool of talented students
+                    </div>
+
+                    <div class="registration-benefit">
+                        <span class="benefit-check">✓</span>
+                        Post placement opportunities
+                    </div>
+
+                    <div class="registration-benefit">
+                        <span class="benefit-check">✓</span>
+                        Manage applications and recruitment
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="registration-form-panel">
+
+                <div class="registration-form-header">
+                    <h2>Create company account</h2>
+                    <p>Enter your official company details below.</p>
+                </div>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="registration-flash" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form
+                    action="{{ url_for('company_register') }}"
+                    method="POST"
+                    class="registration-form"
+                >
+
+                    <div class="registration-field">
+                        <label for="company_name">Company Name</label>
+                        <input
+                            type="text"
+                            id="company_name"
+                            name="company_name"
+                            placeholder="Enter company name"
+                            required
+                        >
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="email">Official Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="company@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            minlength="6"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="hr_name">HR Representative Name</label>
+                        <input
+                            type="text"
+                            id="hr_name"
+                            name="hr_name"
+                            placeholder="Enter HR representative name"
+                            minlength="2"
+                            required
+                        >
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="website">Company Website</label>
+                        <input
+                            type="url"
+                            id="website"
+                            name="website"
+                            placeholder="https://www.example.com"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="registration-submit">
+                        Register Company
+                    </button>
+
+                </form>
+
+                <div class="registration-login-note">
+                    Already have an account?
+                    <a href="/login">Login here</a>
+                </div>
+            </section>
+
+        </main>
+
     </div>
-  </div>
+
+</div>
+
 </body>
-</html>

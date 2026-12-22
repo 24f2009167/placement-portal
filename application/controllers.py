@@ -489,6 +489,7 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
+
 @app.route("/student/dashboard")
 @login_required
 def student_dashboard():
@@ -500,15 +501,38 @@ def student_dashboard():
 
     today = date.today()
 
-    drives = PlacementDrive.query.filter(
-        PlacementDrive.status == "approved"
+    # Find all drives this student has applied to
+    applied_drive_ids = db.session.query(
+        Application.drive_id
     ).filter(
-        (PlacementDrive.is_active == True) |
-        (PlacementDrive.application_deadline < today)
-    ).order_by(PlacementDrive.application_deadline.asc()).all()
+        Application.student_id == student_id
+    ).subquery()
 
-    applications = Application.query.filter_by(student_id=student_id).all()
-    drive_status = {app.drive_id: app.status for app in applications}
+    # Show:
+    # 1. Approved, active drives whose deadline has not passed
+    # OR
+    # 2. Any drive the student has already applied to
+    drives = PlacementDrive.query.filter(
+        (
+            (PlacementDrive.status == "approved") &
+            (PlacementDrive.is_active == True) &
+            (PlacementDrive.application_deadline >= today)
+        ) |
+        (
+            PlacementDrive.drive_id.in_(applied_drive_ids)
+        )
+    ).order_by(
+        PlacementDrive.application_deadline.asc()
+    ).all()
+
+    applications = Application.query.filter_by(
+        student_id=student_id
+    ).all()
+
+    drive_status = {
+        app.drive_id: app.status
+        for app in applications
+    }
 
     return render_template(
         "student_dash.html",
@@ -518,6 +542,7 @@ def student_dashboard():
         drive_status=drive_status,
         current_date=today
     )
+
 
 @app.route("/apply/<int:drive_id>", methods=["POST"])
 @login_required
@@ -624,6 +649,7 @@ def student_companies():
     )
 
 #----------------THIS IS FOR DRIVE DASHBOARD-----------------
+
 @app.route("/student/drives")
 @login_required
 def student_drives():
@@ -636,11 +662,11 @@ def student_drives():
     today = date.today()
     soon_limit = today + timedelta(days=3)
 
+    # Only approved, active drives with deadlines that have not passed
     query = PlacementDrive.query.filter(
-        PlacementDrive.status == "approved"
-    ).filter(
-        (PlacementDrive.is_active == True) |
-        (PlacementDrive.application_deadline < today)
+        PlacementDrive.status == "approved",
+        PlacementDrive.is_active == True,
+        PlacementDrive.application_deadline >= today
     )
 
     if search:
@@ -654,10 +680,14 @@ def student_drives():
         ).order_by(PlacementDrive.application_deadline.asc())
 
     elif filter_type == "latest":
-        query = query.order_by(PlacementDrive.application_deadline.desc())
+        query = query.order_by(
+            PlacementDrive.application_deadline.desc()
+        )
 
     else:
-        query = query.order_by(PlacementDrive.application_deadline.asc())
+        query = query.order_by(
+            PlacementDrive.application_deadline.asc()
+        )
 
     drives = query.all()
 
@@ -668,6 +698,7 @@ def student_drives():
         filter=filter_type,
         current_date=today
     )
+
 
 @app.route("/student/drive/details/<int:drive_id>")
 @login_required

@@ -1,201 +1,591 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-       background: linear-gradient(180deg, #22212172, #15274392);
-    }
-    .navbar{
-      background: linear-gradient(rgba(39, 45, 56, 0.829));
-    }
-    body{
-      background: linear-gradient(540deg,  rgba(63, 85, 103, 0.909));
-    }
-        .card {
-    background: #e5e7eb7e;
-    border-radius: 20px;
-    border: none;
+    <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 12px;
-  background: rgb(255, 255, 255);
-  margin: 5px 10px;
-  padding: 8px 10px;
-  transition: 0.25s ease;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-.list-group-item:hover {
-  transform: translateY(-2px);
-  transition: 0.2s ease;
-  background: #f8f9fa;
-}
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
+        body {
+            font-family: 'Inter', sans-serif;
+        }
 
-.nav-link.active {
-    background-color: #6297eba8;
-    color: white !important;
-    padding-left: 12px;
-    border-radius: 15px;
-} 
-  </style>
+        .dashboard-page {
+            padding: 28px;
+            width: 100%;
+        }
+
+        
+      .dashboard-topbar {
+          width: 100%;
+          height: 64px;
+          min-height: 64px;
+          padding: 0 20px;
+          margin: 0 0 28px 0;
+
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+
+          background: #ffffff;
+          border: 1px solid #e8eaf2;
+          border-radius: 13px;
+
+          box-sizing: border-box;
+          flex-shrink: 0;
+      }
+
+      .dashboard-topbar-title {
+          color: #202b42;
+          font-size: 17px;
+          font-weight: 700;
+          line-height: 1.2;
+          margin: 0;
+          padding: 0;
+      }
+
+      .edit-profile-button {
+          height: 36px;
+          min-height: 36px;
+          padding: 0 15px;
+
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+
+          border-radius: 9px;
+          background: #f0efff;
+          color: #7167df;
+
+          font-size: 12px;
+          font-weight: 700;
+          line-height: 1;
+          text-decoration: none;
+          white-space: nowrap;
+          flex-shrink: 0;
+          box-sizing: border-box;
+      }
+
+        .edit-profile-button:hover {
+            background: #8279ed;
+            color: #fff;
+        }
+
+        .dashboard-welcome {
+            margin-bottom: 27px;
+        }
+
+        .dashboard-welcome h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #202b42;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-welcome p {
+            color: #7d879b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .dashboard-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .dashboard-section-header h2 {
+            color: #202b42;
+            font-size: 19px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .dashboard-section-header a {
+            color: #7167df;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .dashboard-section-header a:hover {
+            text-decoration: underline;
+        }
+
+        .dashboard-drives-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .dashboard-drive-card {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 17px;
+            padding: 21px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .dashboard-drive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(32, 43, 66, 0.08);
+        }
+
+        .dashboard-drive-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .dashboard-company-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #f0efff;
+            color: #7167df;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .dashboard-drive-status {
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #e8f8ef;
+            color: #218653;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: capitalize;
+            white-space: nowrap;
+        }
+
+        .dashboard-job-title {
+            color: #202b42;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .dashboard-company-name {
+            color: #7d879b;
+            font-size: 13px;
+            margin-bottom: 19px;
+        }
+
+        .dashboard-info-item {
+            background: #f7f7fc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        .dashboard-info-label {
+            color: #8992a5;
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .dashboard-info-value {
+            color: #303b52;
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .dashboard-deadline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #69748a;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-deadline i {
+            color: #8279ed;
+            font-size: 15px;
+        }
+
+        .dashboard-application-status {
+            border-radius: 9px;
+            background: #f0efff;
+            color: #7167df;
+            padding: 11px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .dashboard-application-status.shortlisted {
+            background: #fff5df;
+            color: #a66b0a;
+        }
+
+        .dashboard-application-status.rejected {
+            background: #fdecec;
+            color: #c43d3d;
+        }
+
+        .dashboard-application-status.placed {
+            background: #e8f8ef;
+            color: #218653;
+        }
+
+        .dashboard-application-status.applied {
+            background: #f0efff;
+            color: #7167df;
+        }
+
+        .dashboard-action-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+            background: #8279ed;
+            color: #fff;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .dashboard-action-button:hover {
+            background: #7167df;
+            color: #fff;
+        }
+
+        .dashboard-empty-state {
+            grid-column: 1 / -1;
+            background: #fff;
+            border: 1px dashed #dfe1ed;
+            border-radius: 16px;
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .dashboard-empty-state i {
+            font-size: 38px;
+            color: #a6a2e9;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-empty-state h3 {
+            font-size: 17px;
+            color: #303b52;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .dashboard-empty-state p {
+            font-size: 13px;
+            color: #8992a5;
+            margin: 0;
+        }
+
+        .dashboard-alert {
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            background: #f0efff;
+            color: #5147b7;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dashboard-alert button {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard-drives-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .dashboard-page {
+                padding: 18px;
+            }
+
+            .dashboard-drives-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .dashboard-welcome h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container-fluid">
-  <div class="row min-vh-100">
-    <!-- Sidebar -->
-    <div class="sidebar  col-md-3 col-lg-2 text-white p-3">
-      <h5 class="text-center fw-bold mb-4 text-white">🖥️ Student Panel</h5>
+<div class="student-app">
+    <div class="student-layout">
 
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/student/dashboard" class=" nav-link active text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/companies" class=" nav-link text-white">🏛️ Companies</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/drives" class=" nav-link text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/application" class="nav-link text-white">📄 Application Status</a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
-      </ul>
+        <!-- Sidebar -->
+        <aside class="student-sidebar">
+
+            <div class="student-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>Student Panel</span>
+            </div>
+
+            <div class="student-sidebar-label">MENU</div>
+
+            <nav class="student-sidebar-nav">
+
+                <a href="/student/dashboard" class="student-nav-link active">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/student/companies" class="student-nav-link">
+                    <i class="bi bi-buildings"></i>
+                    <span>Companies</span>
+                </a>
+
+                <a href="/student/drives" class="student-nav-link">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/student/application" class="student-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Application Status</span>
+                </a>
+
+            </nav>
+
+            <div class="student-sidebar-bottom">
+                <a href="/logout" class="student-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="student-main">
+
+            <div class="dashboard-page">
+
+                <div class="dashboard-topbar">
+                    <h2 class="dashboard-topbar-title">
+                        <i class="bi bi-mortarboard me-2"></i>
+                        Student Dashboard
+                    </h2>
+
+                    <a href="/student/edit/profile" class="edit-profile-button">
+                        <i class="bi bi-person-fill"></i>
+                        Edit Profile
+                    </a>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="dashboard-alert">
+                                <span>{{ message }}</span>
+                                <button type="button"
+                                        aria-label="Dismiss alert"
+                                        onclick="this.parentElement.remove()">
+                                    &times;
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Welcome -->
+                <div class="dashboard-welcome">
+                    <h1>Welcome, {{ student.name }}</h1>
+                    <p>Explore placement opportunities and track your applications.</p>
+                </div>
+
+                <!-- Drives -->
+                <section>
+
+                    <div class="dashboard-section-header">
+                        <h2>
+                            <i class="bi bi-briefcase-fill me-2"></i>
+                            Placement Drives
+                        </h2>
+
+                        <a href="/student/drives">
+                            View All Drives
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-drives-grid">
+
+                        {% if drives %}
+
+                            {% for drive in drives %}
+
+                                {% set application_status = drive_status.get(drive.drive_id) %}
+
+                                {% set is_open = (
+                                    drive.status == 'approved'
+                                    and drive.is_active
+                                    and drive.application_deadline >= current_date
+                                ) %}
+
+                                <div class="dashboard-drive-card">
+
+                                    <div class="dashboard-drive-top">
+
+                                        <div class="dashboard-company-icon">
+                                            <i class="bi bi-buildings"></i>
+                                        </div>
+
+                                        <span class="dashboard-drive-status">
+                                            {{ drive.status|title }}
+                                        </span>
+
+                                    </div>
+
+                                    <div class="dashboard-job-title">
+                                        {{ drive.job_title }}
+                                    </div>
+
+                                    <div class="dashboard-company-name">
+                                        <i class="bi bi-building me-1"></i>
+                                        {{ drive.company.company_name }}
+                                    </div>
+
+                                    <div class="dashboard-info-item">
+                                        <div class="dashboard-info-label">
+                                            Package
+                                        </div>
+
+                                        <div class="dashboard-info-value">
+                                            {{ drive.salary }}
+                                        </div>
+                                    </div>
+
+                                    <div class="dashboard-deadline">
+                                        <i class="bi bi-calendar-event"></i>
+                                        <span>
+                                            Application deadline:
+                                            {{ drive.application_deadline }}
+                                        </span>
+                                    </div>
+
+                                    {% if application_status %}
+
+                                        {% set normalized_status = application_status|lower %}
+
+                                        <div class="dashboard-application-status
+                                            {% if normalized_status == 'shortlisted' %}shortlisted
+                                            {% elif normalized_status == 'rejected' %}rejected
+                                            {% elif normalized_status == 'placed' %}placed
+                                            {% else %}applied
+                                            {% endif %}">
+
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Application: {{ application_status|title }}
+
+                                        </div>
+
+                                    {% elif is_open %}
+
+                                        <form method="POST" action="/apply/{{ drive.drive_id }}">
+                                            <button type="submit" class="dashboard-action-button">
+                                                Apply Now
+                                                <i class="bi bi-arrow-right"></i>
+                                            </button>
+                                        </form>
+
+                                    {% else %}
+
+                                        <div class="dashboard-application-status">
+                                            Applications Closed
+                                        </div>
+
+                                    {% endif %}
+
+                                    <a
+                                        href="/student/drive/details/{{ drive.drive_id }}?next={{ request.full_path | urlencode }}"
+                                        class="dashboard-action-button"
+                                        style="margin-top: 10px;"
+                                    >
+                                        View Details
+                                        <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="dashboard-empty-state">
+                                <i class="bi bi-briefcase"></i>
+                                <h3>No placement drives available</h3>
+                                <p>There are currently no placement opportunities available for you.</p>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
     </div>
-
-    <!-- Main Content -->
-    <div class="col-12 col-md-9 col-lg-10 p-3 p-md-4">
-      <!-- Navbar -->
-     <nav class="navbar d-flex flex-wrap justify-content-between navbar-light bg-light rounded-pill shadow-sm px-4 mb-4">
-        <span class="navbar-brand fw-bold text-white fs-4"><i class="bi bi-mortarboard me-2"></i>Student Dashboard</span>
-        <a href="/student/edit/profile" 
-              class="d-flex align-items-center text-decoration-none px-4 py-2 rounded-pill"
-              style="background-color: #6c7fa3; width: fit-content;">
-
-              <i class="bi bi-person-fill me-2" 
-                style="color: white; font-size: 1.5rem;"></i>
-
-              <span style="color: #ffffff; font-weight: 500;">
-                Edit Profile
-              </span>
-
-        </a>
-      </nav>
-
-      <!-- Welcome -->
-      <div class="mb-4 fw-bold">
-        <h2 class="fw-bold text-white">Welcome, {{ student.name }}</h2>
-        <p class="fw-bold text-white">
-          Here are the latest placement opportunities available for you.
-        </p>
-      </div>
-
-      <!-- Available Drives -->
-<div class="card shadow-lg border-0 rounded-4">
-  <div class="card-header fw-bold text-white rounded-top-4" style="background: linear-gradient(90deg, #414c63, #697da5);">
-    <i class="bi bi-briefcase-fill me-2"></i> Available Placement Drives
-  </div>
-
-  <div class="list-group list-group-flush">
-
-    {% if drives %}
-      {% for drive in drives %}
-      <div class="list-group-item border-0 py-3">
-
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
-
-          <!-- LEFT: Info -->
-          <div class="mb-3 mb-md-0">
-
-            <h6 class="fw-bold mb-1 text-dark">
-              {{ drive.job_title }}
-            </h6>
-
-            <div class="text-muted small">
-              <i class="bi bi-buildings me-1"></i>
-              {{ drive.company.company_name }}
-            </div>
-
-            <div class="text-muted small">
-              <i class="bi bi-calendar-event me-1"></i>
-              Deadline: {{ drive.application_deadline }} | <i class="bi bi-wallet2 me-1"></i> Salary: {{drive.salary}}
-            </div>
-
-          </div>
-
-          <!-- RIGHT: Actions -->
-          <div class="text-md-end">
-
-            <a href="/student/drive/{{ drive.drive_id }}?next={{ request.full_path }}"
-               class="btn btn-outline-primary btn-sm mb-2">
-               View Details
-            </a>
-
-            <div>
-              {% set status = drive_status.get(drive.drive_id) %}
-
-              {% if status == "Applied" %}
-                <span class="badge bg-secondary px-3 py-2">Applied</span>
-
-              {% elif status == "Shortlisted" %}
-                <span class="badge bg-warning text-dark px-3 py-2">Shortlisted</span>
-
-              {% elif status == "Rejected" %}
-                <span class="badge bg-danger px-3 py-2">Rejected</span>
-
-              {% elif drive.application_deadline < current_date %}
-                <button class="btn btn-secondary" disabled>Closed</button>
-              {% else %}
-                <form method="POST" action="/apply/{{ drive.drive_id }}">
-                  <button class="btn btn-success">Apply</button>
-                </form>
-              {% endif %}
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-      {% endfor %}
-
-    {% else %}
-      <div class="list-group-item text-center text-muted py-4">
-        No placement drives available right now.
-      </div>
-    {% endif %}
-
-  </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

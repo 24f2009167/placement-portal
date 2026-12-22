@@ -1,216 +1,534 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Student Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Drives | Student Portal</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
     <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-     background: linear-gradient(180deg, #22212172, #15274392);
-    }
-    .navbar{
-     background: linear-gradient(rgba(39, 45, 56, 0.829));
-    }
-    body{
-       background: linear-gradient(540deg,  rgba(63, 85, 103, 0.909));
-    }
-    .glass-select {
-      background: #ffffff;
-      color: rgb(0, 0, 0); 
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input {
-      background: #ffffff;
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input:focus,
-    .glass-select:focus {
-      box-shadow:
-        0 0 10px rgba(96, 165, 250, 0.5),
-        0 0 20px rgba(96, 165, 250, 0.4);
-    }
-    .card {
-    background: #e5e7ebb3;
-    border-radius: 20px;
-    border: none;
+        * {
+            box-sizing: border-box;
+        }
 
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 12px;
-  background: rgb(255, 255, 255);
-  margin: 8px 12px;
-  padding: 5px 8px;
-  transition: 0.25s ease;
-}
+        body {
+            font-family: 'Inter', sans-serif;
+        }
 
-.list-group-item:hover {
-  background: rgba(255, 255, 255, 0.553);
-  transform: translateX(4px);
-}
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
-.nav-link.active {
-    background-color: #6297eba8;
-    color: white !important;
-    padding-left: 12px;
-    border-radius: 15px;
-} 
-  </style>
+        .drives-page {
+            padding: 28px;
+            width: 100%;
+        }
+
+        .drives-heading {
+            margin-bottom: 25px;
+        }
+
+        .drives-heading h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #202b42;
+            margin-bottom: 7px;
+        }
+
+        .drives-heading p {
+            color: #7d879b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .drives-toolbar {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 15px;
+            padding: 17px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .drive-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 230px;
+            max-width: 480px;
+        }
+
+        .drive-search input,
+        .drive-filter select {
+            height: 43px;
+            border: 1px solid #e8eaf2;
+            border-radius: 9px;
+            background: #fafaff;
+            color: #202b42;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .drive-search input {
+            width: 100%;
+            padding: 0 14px;
+        }
+
+        .drive-filter select {
+            padding: 0 35px 0 12px;
+            cursor: pointer;
+        }
+
+        .drive-search input:focus,
+        .drive-filter select:focus {
+            border-color: #8279ed;
+            box-shadow: 0 0 0 3px rgba(130, 121, 237, 0.12);
+        }
+
+        .search-button {
+            height: 43px;
+            padding: 0 19px;
+            border: none;
+            border-radius: 9px;
+            background: #8279ed;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .search-button:hover {
+            background: #7167df;
+        }
+
+        .drive-filter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drive-filter label {
+            font-size: 13px;
+            color: #59647a;
+            font-weight: 600;
+        }
+
+        .drives-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .drive-card {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 17px;
+            padding: 21px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .drive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(32, 43, 66, 0.08);
+        }
+
+        .drive-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .drive-company-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #f0efff;
+            color: #7167df;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .drive-status {
+            border-radius: 20px;
+            padding: 6px 11px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: capitalize;
+            white-space: nowrap;
+        }
+
+        .drive-status.approved {
+            background: #e8f8ef;
+            color: #218653;
+        }
+
+        .drive-status.pending {
+            background: #fff5df;
+            color: #a66b0a;
+        }
+
+        .drive-status.rejected {
+            background: #fdecec;
+            color: #c43d3d;
+        }
+
+        .drive-job-title {
+            color: #202b42;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .drive-company-name {
+            color: #7d879b;
+            font-size: 13px;
+            margin-bottom: 19px;
+        }
+
+        .drive-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .drive-info-item {
+            background: #f7f7fc;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .drive-info-label {
+            color: #8992a5;
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .drive-info-value {
+            color: #303b52;
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .drive-deadline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #69748a;
+            font-size: 12px;
+            margin-bottom: 19px;
+        }
+
+        .drive-deadline i {
+            color: #8279ed;
+            font-size: 15px;
+        }
+
+        .drive-details-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: auto;
+            padding: 12px;
+            background: #8279ed;
+            color: #fff;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .drive-details-button:hover {
+            background: #7167df;
+            color: #fff;
+        }
+
+        .empty-drives {
+            grid-column: 1 / -1;
+            background: #fff;
+            border: 1px dashed #dfe1ed;
+            border-radius: 16px;
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .empty-drives i {
+            font-size: 38px;
+            color: #a6a2e9;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .empty-drives h3 {
+            font-size: 17px;
+            color: #303b52;
+            font-weight: 700;
+        }
+
+        .empty-drives p {
+            font-size: 13px;
+            color: #8992a5;
+            margin: 0;
+        }
+
+        @media (max-width: 1100px) {
+            .drives-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .drives-page {
+                padding: 18px;
+            }
+
+            .drives-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .drives-toolbar {
+                align-items: stretch;
+            }
+
+            .drive-search {
+                max-width: none;
+            }
+
+            .drive-filter {
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .drive-search {
+                flex-wrap: wrap;
+            }
+
+            .search-button {
+                width: 100%;
+            }
+
+            .drives-heading h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container-fluid">
-  <div class="row min-vh-100">
+<div class="student-app">
+    <div class="student-layout">
 
-    <!-- side navbar -->
-    <div class="sidebar col-md-3 col-lg-2  text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Student Panel</h5>
+        <!-- Sidebar -->
+        <aside class="student-sidebar">
+            <div class="student-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>Student Panel</span>
+            </div>
 
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/student/dashboard" class="nav-link text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/companies" class="nav-link text-white">🏛️ Companies</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/drives" class="nav-link active text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/application" class="nav-link text-white">📄 Application Status</a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
-      </ul>
+            <div class="student-sidebar-label">MENU</div>
+
+            <nav class="student-sidebar-nav">
+                <a href="/student/dashboard" class="student-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/student/companies" class="student-nav-link">
+                    <i class="bi bi-buildings"></i>
+                    <span>Companies</span>
+                </a>
+
+                <a href="/student/drives" class="student-nav-link active">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/student/application" class="student-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Application Status</span>
+                </a>
+            </nav>
+
+            <div class="student-sidebar-bottom">
+                <a href="/logout" class="student-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="student-main">
+
+            <div class="drives-page">
+
+                <div class="drives-heading">
+                    <h1>Placement Drives</h1>
+                    <p>Explore available opportunities and find your next career move.</p>
+                </div>
+
+                <!-- Search and Filters -->
+                <div class="drives-toolbar">
+
+                    <form method="GET" action="/student/drives" class="drive-search">
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Search drives by job title..."
+                            value="{{ search if search else '' }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="filter"
+                            value="{{ filter if filter else '' }}"
+                        >
+
+                        <button type="submit" class="search-button">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </form>
+
+                    <form method="GET" action="/student/drives" class="drive-filter">
+                        <label for="driveFilter">Filter by:</label>
+
+                        <select
+                            id="driveFilter"
+                            name="filter"
+                            onchange="this.form.submit()"
+                        >
+                            <option value="" {% if not filter %}selected{% endif %}>
+                                All Drives
+                            </option>
+
+                            <option value="soon" {% if filter == 'soon' %}selected{% endif %}>
+                                Closing Soon
+                            </option>
+
+                            <option value="latest" {% if filter == 'latest' %}selected{% endif %}>
+                                Latest
+                            </option>
+                        </select>
+
+                        <input
+                            type="hidden"
+                            name="search"
+                            value="{{ search if search else '' }}"
+                        >
+                    </form>
+
+                </div>
+
+                <!-- Placement Drive Cards -->
+                <div class="drives-grid">
+
+                    {% if drives %}
+
+                        {% for drive in drives %}
+
+                            <div class="drive-card">
+
+                                <div class="drive-card-top">
+                                    <div class="drive-company-icon">
+                                        <i class="bi bi-buildings"></i>
+                                    </div>
+
+                                    <span class="drive-status {{ drive.status|lower }}">
+                                        {{ drive.status|title }}
+                                    </span>
+                                </div>
+
+                                <div class="drive-job-title">
+                                    {{ drive.job_title }}
+                                </div>
+
+                                <div class="drive-company-name">
+                                    <i class="bi bi-building me-1"></i>
+                                    {{ drive.company.company_name }}
+                                </div>
+
+                                <div class="drive-info">
+
+                                    <div class="drive-info-item">
+                                        <div class="drive-info-label">
+                                            Package
+                                        </div>
+
+                                        <div class="drive-info-value">
+                                            {{ drive.salary }}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="drive-deadline">
+                                    <i class="bi bi-calendar-event"></i>
+
+                                    <span>
+                                        Application deadline:
+                                        {{ drive.application_deadline }}
+                                    </span>
+                                </div>
+
+                                <a
+                                    href="/student/drive/details/{{ drive.drive_id }}?next={{ request.full_path | urlencode }}"
+                                    class="drive-details-button"
+                                >
+                                    View Details
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </a>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="empty-drives">
+                            <i class="bi bi-briefcase"></i>
+                            <h3>No placement drives found</h3>
+                            <p>There are currently no active drives matching your search.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </main>
+
     </div>
-
-    <!-- main content -->
-    <div class="col-md-9 col-lg-10 p-4">
-      <nav class="navbar navbar-expand-lg navbar-light bg-light mx-1 rounded-pill shadow-sm">
-            <div class="container">
-              <a class="portal-title navbar-brand fw-bold text-white fs-4"><i class="bi bi-briefcase-fill"></i> Drives</a>
-            </div>
-          </nav>
-
-        <!--This is the search bar-->  
-        <div class="card-body my-4 mx-1">
-          <form method="GET" action="/student/drives"
-                  class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-
-
-            <!-- input -->
-              <div class="d-flex gap-2 align-items-center">
-              <input
-                type="text"
-                name="search"
-                class="glass-input"
-                placeholder="Search drive by name"
-                style="max-width: 300px;"
-                value="{{ search if search else '' }}"
-              >
-            <!-- submit -->
-            <button type="submit" class="btn btn-success">
-              Search
-            </button>
-            </div>
-            <div>
-            <div class="fw-bold text-white">Filter by deadline:-
-            <select name="filter" class="glass-select w-auto" onchange="this.form.submit()">
-                <option value="" {% if not filter %}selected{% endif %}>All</option>
-                <option value="soon" {% if filter == 'soon' %}selected{% endif %}>Closing Soon</option>
-                <option value="latest" {% if filter == 'latest' %}selected{% endif %}>Latest</option>
-              </select>
-              </div>
-            </div>  
-          </form>
-      </div>
-
-
-<!-- companies list -->
-<div class="card mt-4">
-  <div class="card-header fw-bold">
-    <i class="bi bi-briefcase me-1"></i>Drives
-  </div>
-    {% if drives %}
-      {% for drive in drives %}  
-    <div class="list-group list-group-flush">
-
-      <div class="list-group-item p-3 rounded-3">
-
-        <div class="d-flex justify-content-between align-items-center">
-
-          <!-- LEFT -->
-          <div class="d-flex flex-column gap-2">
-            <div class="fw-bold">
-              <i class="bi bi-rocket-takeoff me-1"></i>{{ drive.job_title }}
-            </div>
-
-            <div class="d-flex gap-3 text-muted small">
-              <span>
-                <i class="bi bi-cash-stack me-1"></i>
-                {{ drive.salary }} |
-              </span>
-
-              <span>
-                <i class="bi bi-calendar-event me-1"></i>
-                {{ drive.application_deadline }} |
-              </span>
-              <span>
-                <i class="bi bi-buildings me-1"></i>
-                {{drive.company.company_name}}
-              </span>
-            </div>
-
-          </div>
-          <a href="/student/drive/details/{{ drive.drive_id }}?next={{request.full_path}}"
-               class="btn btn-dark rounded-pill px-3">
-              View Details<i class="bi bi-box-arrow-up-right ms-2"></i>
-            </a>
-          </div>
-
-        </div>
-
-      </div>
-
-      {% endfor %}
-    {% else %}
-      <div class="list-group-item text-center text-muted">
-        No Drive found
-      </div>
-    {% endif %}            
-  </div>
 </div>
-</div>
+
 </body>
 </html>
+
+
 
 
 

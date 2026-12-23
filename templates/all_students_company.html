@@ -1,205 +1,608 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Company Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Students</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='company.css') }}">
+
     <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-       background: linear-gradient(180deg, #0000006d, #485b79c6);
-    }
-    .navbar{
-      background: #ffffff;
-    }
-    body{
-      background: linear-gradient(540deg,  rgb(35, 50, 62));
-    }
-    .glass-input {
-      background: #ffffff;
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input:focus {
-      box-shadow:
-        0 0 10px rgba(136, 161, 192, 0.913),
-        0 0 20px rgba(89, 110, 135, 0.932);
-    }
-.card {
-    background: #b9bdc5b0;
-    border-radius: 20px;
-    border: none;
+        /* =====================================
+           COMPANY STUDENTS PAGE
+           Matching Company Dashboard styling
+        ====================================== */
 
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.9);
-  margin: 10px 12px;
-  padding: 14px 18px;
-  transition: 0.25s ease;
-}
+        .students-page {
+            width: 100%;
+            min-width: 0;
+        }
 
-.list-group-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px rgba(0,0,0,0.12);
-}
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
-    .nav-link {
-    transition: all 0.2s ease-in-out;
-}
-.nav-link.active {
-    background-color: #536f9a;
-    color: white !important;
-    padding-left: 12px;
-} 
-  </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        /* Page heading */
+
+        .students-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 21px 25px;
+            margin-bottom: 20px;
+            border: 1px solid #e7e5ff;
+            border-radius: 16px;
+            background: linear-gradient(115deg, #ffffff, #f1f0ff);
+        }
+
+        .students-header h1 {
+            margin: 0;
+            color: #202b42;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .students-header p {
+            margin: 7px 0 0;
+            color: #7d879b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .students-header-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 22px;
+        }
+
+        /* Search section */
+
+        .students-search-card {
+            padding: 19px;
+            margin-bottom: 20px;
+            border: 1px solid #e8eaf2;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 3px 12px rgba(34, 44, 75, 0.025);
+        }
+
+        .students-section-title {
+            margin: 0;
+            color: #202b42;
+            font-size: 16px;
+            font-weight: 750;
+        }
+
+        .students-section-subtitle {
+            margin: 6px 0 15px;
+            color: #7d879b;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .students-search-input {
+            min-height: 42px;
+            padding: 9px 13px;
+            border: 1px solid #e5e7ef;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .students-search-input:focus {
+            border-color: #aaa4f4;
+            box-shadow: 0 0 0 3px rgba(130, 121, 237, 0.10);
+        }
+
+        .students-search-button {
+            min-height: 42px;
+            padding: 9px 17px;
+            border: none;
+            border-radius: 9px;
+            background: #8279ed;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .students-search-button:hover {
+            background: #7167df;
+            color: #ffffff;
+        }
+
+        .students-reset-button {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 13px;
+            border: 1px solid #e5e7ef;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #68738a;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .students-reset-button:hover {
+            background: #f5f6fc;
+            color: #35415a;
+        }
+
+        /* Student list */
+
+        .students-list-card {
+            padding: 19px;
+            border: 1px solid #e8eaf2;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 3px 12px rgba(34, 44, 75, 0.025);
+        }
+
+        .students-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .students-count {
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .students-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .student-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 15px;
+            border: 1px solid #edf0f5;
+            border-radius: 12px;
+            transition: 0.2s ease;
+        }
+
+        .student-item:hover {
+            border-color: #dcd9ff;
+            background: #fcfbff;
+        }
+
+        .student-main {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .student-avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 19px;
+        }
+
+        .student-info {
+            min-width: 0;
+        }
+
+        .student-name-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .student-name {
+            margin: 0;
+            color: #303b52;
+            font-size: 13px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .student-status {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .student-status.active {
+            background: #e8f7ef;
+            color: #258453;
+        }
+
+        .student-status.inactive {
+            background: #fff0ef;
+            color: #d35d58;
+        }
+
+        .student-meta {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 7px;
+            color: #8992a5;
+            font-size: 10px;
+        }
+
+        .student-meta span {
+            overflow-wrap: anywhere;
+        }
+
+        .student-meta i {
+            margin-right: 4px;
+            color: #9b94e9;
+        }
+
+        .student-cgpa {
+            color: #46516a;
+            font-weight: 650;
+        }
+
+        .student-view-button {
+            min-height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 13px;
+            border: 1px solid #dedbff;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #7167df;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .student-view-button:hover {
+            border-color: #8279ed;
+            background: #f0efff;
+            color: #554bd0;
+        }
+
+        /* Empty state */
+
+        .students-empty {
+            padding: 40px 15px;
+            text-align: center;
+        }
+
+        .students-empty-icon {
+            width: 53px;
+            height: 53px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 13px;
+            border-radius: 15px;
+            background: #f0efff;
+            color: #8279ed;
+            font-size: 23px;
+        }
+
+        .students-empty h3 {
+            margin-bottom: 6px;
+            color: #303b52;
+            font-size: 15px;
+            font-weight: 750;
+        }
+
+        .students-empty p {
+            margin: 0;
+            color: #8992a5;
+            font-size: 11px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 700px) {
+            .students-header {
+                padding: 17px;
+            }
+
+            .students-header h1 {
+                font-size: 21px;
+            }
+
+            .students-search-card,
+            .students-list-card {
+                padding: 15px;
+            }
+
+            .student-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .student-view-button {
+                margin-left: 55px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .student-view-button {
+                width: calc(100% - 55px);
+                margin-left: 55px;
+            }
+
+            .student-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container-fluid">
-  <div class="row min-vh-100">
+<div class="company-app">
+    <div class="company-layout">
 
-    <!-- side navbar -->
-    <div class="sidebar col-md-3 col-lg-2 text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
+        <!-- SIDEBAR -->
+        <aside class="company-sidebar">
 
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/company/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/drive/company" class=" nav-link text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/application/company" class="nav-link text-white">📄 Applications </a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/students/company" class="nav-link active text-white">🎓 Students </a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
-      </ul>
-    </div>
-
-    <!-- main content -->
-    <div class="col-md-9 col-lg-10 p-4">
-       <nav class="navbar navbar-light bg-light rounded-pill shadow-sm mb-4 px-3">
-        <div class="container-fluid">
-        <span class="navbar-brand fw-bold text-dark fs-4">
-        <i class="bi bi-mortarboard-fill me-2"></i>Students
-        </span>
-        </div>
-        </nav>
-
-        <!--This is the search bar-->  
-        <div class="my-4 ">
-          <form method="GET" action="/all/students/company"
-                class="d-flex flex-wrap gap-3 align-items-center">
-
-            <!-- input -->
-            <input
-              type="text"
-              name="search"
-              class="glass-input"
-              placeholder="Search student by name"
-              style="max-width: 300px;"
-            >
-            <!-- submit -->
-            <button type="submit" class="btn btn-success">
-              Search
-            </button>
-
-          </form>
-      </div>
-
-
-<!-- companies list -->
-<div class="card mt-4">
-
-  <div class="card-header fw-bold">
-    <i class="bi bi-people-fill me-1"></i> Students
-  </div>
-
-  <div class="list-group list-group-flush">
-
-    {% for student in students %}
-
-    <div class="list-group-item">
-
-      <div class="d-flex justify-content-between align-items-center">
-
-        <!-- LEFT -->
-        <div>
-
-          <div class="d-flex align-items-center gap-2">
-            <div class="fw-bold" style="font-size: large;">
-              <i class="bi bi-mortarboard me-1"></i> {{ student.name }}
+            <div class="company-brand">
+                <div class="company-brand-icon">
+                    <i class="bi bi-buildings"></i>
+                </div>
+                <span>Company Panel</span>
             </div>
 
-            {% if student.is_active %}
-              <span class="badge rounded-pill border border-success text-success px-2 py-1">
-                Active
-              </span>
-            {% else %}
-              <span class="badge rounded-pill border border-danger text-danger px-2 py-1">
-                Inactive
-              </span>
-            {% endif %}
-          </div>
+            <div class="company-sidebar-label">MENU</div>
 
-          <div class="text-muted small mt-2 d-flex gap-3">
+            <nav class="company-sidebar-nav">
 
-            <div>
-              <i class="bi bi-envelope me-1"></i> {{ student.email }} |
-            
-              <i class="bi bi-award "></i> CGPA: {{ student.cgpa }}
+                <a href="/company/dashboard" class="company-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/drive/company" class="company-nav-link">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/application/company" class="company-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Applications</span>
+                </a>
+
+                <a href="/all/students/company" class="company-nav-link active">
+                    <i class="bi bi-people"></i>
+                    <span>Students</span>
+                </a>
+
+            </nav>
+
+            <div class="company-sidebar-bottom">
+                <a href="/logout" class="company-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
             </div>
 
-          </div>
+        </aside>
 
-        </div>
+        <!-- MAIN CONTENT -->
+        <main class="company-main">
 
-        <!-- RIGHT -->
-        <div>
-          <a href="/student/details/company/{{ student.student_id }}?next={{ request.full_path }}"
-             class="btn btn-dark rounded-pill px-3">
-            View Details <i class="bi bi-box-arrow-up-right ms-1"></i>
-          </a>
-        </div>
+            <div class="company-page students-page">
 
-      </div>
+                <!-- PAGE HEADER -->
+                <section class="students-header">
+
+                    <div>
+                        <h1>Students</h1>
+                        <p>
+                            Explore student profiles and find candidates
+                            for your placement opportunities.
+                        </p>
+                    </div>
+
+                    <div class="students-header-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+
+                </section>
+
+                <!-- SEARCH -->
+                <section class="students-search-card">
+
+                    <h2 class="students-section-title">
+                        Find Students
+                    </h2>
+
+                    <p class="students-section-subtitle">
+                        Search for students by their name.
+                    </p>
+
+                    <form method="GET"
+                          action="/all/students/company"
+                          class="row g-2 align-items-center">
+
+                        <div class="col-md-8 col-lg-9">
+
+                            <input
+                                type="text"
+                                name="search"
+                                class="form-control students-search-input"
+                                placeholder="Search student by name..."
+                                value="{{ search or '' }}">
+
+                        </div>
+
+                        <div class="col-md-4 col-lg-3 d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn students-search-button flex-grow-1">
+                                <i class="bi bi-search me-1"></i>
+                                Search
+                            </button>
+
+                            <a href="/all/students/company"
+                               class="students-reset-button"
+                               title="Reset search">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <!-- STUDENT DIRECTORY -->
+                <section class="students-list-card">
+
+                    <div class="students-list-header">
+
+                        <div>
+                            <h2 class="students-section-title">
+                                Student Directory
+                            </h2>
+
+                            <p class="students-section-subtitle mb-0">
+                                Browse registered student profiles.
+                            </p>
+                        </div>
+
+                        <span class="students-count">
+                            {{ students|length }} Students
+                        </span>
+
+                    </div>
+
+                    {% if students %}
+
+                        <div class="students-list">
+
+                            {% for student in students %}
+
+                                <div class="student-item">
+
+                                    <!-- STUDENT INFORMATION -->
+                                    <div class="student-main">
+
+                                        <div class="student-avatar">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+
+                                        <div class="student-info">
+
+                                            <div class="student-name-row">
+
+                                                <h3 class="student-name">
+                                                    {{ student.name }}
+                                                </h3>
+
+                                                {% if student.is_active %}
+                                                    <span class="student-status active">
+                                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                                        Active
+                                                    </span>
+                                                {% else %}
+                                                    <span class="student-status inactive">
+                                                        <i class="bi bi-x-circle-fill me-1"></i>
+                                                        Inactive
+                                                    </span>
+                                                {% endif %}
+
+                                            </div>
+
+                                            <div class="student-meta">
+
+                                                <span>
+                                                    <i class="bi bi-envelope"></i>
+                                                    {{ student.email }}
+                                                </span>
+
+                                                <span class="student-cgpa">
+                                                    <i class="bi bi-award"></i>
+                                                    CGPA: {{ student.cgpa }}
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- VIEW DETAILS -->
+                                    <a href="/student/details/company/{{ student.student_id }}?next={{ request.full_path | urlencode }}"
+                                       class="student-view-button">
+
+                                        View Details
+                                        <i class="bi bi-arrow-up-right"></i>
+
+                                    </a>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="students-empty">
+
+                            <div class="students-empty-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                            <h3>No Students Found</h3>
+
+                            <p>
+                                {% if search %}
+                                    No students match your search.
+                                    Try searching with another name.
+                                {% else %}
+                                    There are currently no students registered.
+                                {% endif %}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+            </div>
+
+        </main>
 
     </div>
-
-    {% endfor %}
-
-  </div>
-
 </div>
+
 </body>
 </html>

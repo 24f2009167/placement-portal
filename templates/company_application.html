@@ -1,318 +1,546 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Company Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Company Applications</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='company.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-       background: linear-gradient(180deg, #0000006d, #485b79c6);
-    }
-    .navbar{
-      background: linear-gradient(rgb(255, 255, 255));
-    }
-    body{
-      background: linear-gradient(540deg,  rgb(35, 50, 62));
-    }
-    .card {
-    border-radius: 10px;
-    border: none;
-    background-color: #dee5ea;
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 12px;
-  background: rgb(255, 255, 255);
-  margin: 10px 12px;
-  padding: 12px 14px;
-  transition: 0.25s ease;
-}
+        /* =====================================
+           APPLICATIONS PAGE - COMPACT STYLING
+           Sidebar styling is intentionally unchanged
+        ====================================== */
 
-.list-group-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 18px rgba(0,0,0,0.1);
-}
-.list-group-flush {
-  margin-top: 0;
-  padding: 0;
-  border-radius: 0;
-}
-.action-card {
-  border-radius: 12px;
-  background: #b9b0be;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  min-height: 350px;
-}
+        .applications-page {
+            width: 100%;
+            min-width: 0;
+        }
 
-.custom-btn-dark {
-  background: #7b7bb1;
-  color: white;
-  border-radius: 8px;
-  padding: 10px;
-}
+        .applications-header {
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+        }
 
-.custom-btn-dark:hover {
-  background: #9999b686;
-}
+        .applications-title {
+            font-size: 1.8rem;
+            font-weight: 750;
+            margin-bottom: 5px;
+        }
 
-.custom-btn-primary {
-  background: linear-gradient(90deg, #3e2f50, #ad63a2);
-  color: white;
-  border-radius: 5px;
-  padding: 10px;
-  border: none;
-}
+        .applications-subtitle {
+            font-size: 0.9rem;
+            margin: 0;
+        }
 
-.custom-btn-primary:hover {
-  opacity: 0.9;
-}
-    .glass-select {
-      background: #ffffff;
-      color: rgb(0, 0, 0); 
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input {
-      background: #ffffff;
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input:focus,
-    .glass-select:focus {
-      box-shadow:
-        0 0 10px rgba(96, 165, 250, 0.5),
-        0 0 20px rgba(96, 165, 250, 0.4);
-    }
-        .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
-    .nav-link {
-    transition: all 0.2s ease-in-out;
-}
-.nav-link.active {
-    background-color: #536f9a;
-    color: white !important;
-    padding-left: 12px;
-} 
-  </style>
+        .applications-filter-card,
+        .applications-chart-card,
+        .applications-list-card {
+            padding: 18px;
+            border-radius: 15px;
+        }
+
+        .applications-filter-card {
+            margin-bottom: 20px;
+        }
+
+        .applications-section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .applications-section-subtitle {
+            font-size: 0.82rem;
+            margin-bottom: 15px;
+        }
+
+        .applications-input,
+        .applications-select {
+            min-height: 42px;
+            padding: 9px 12px;
+            font-size: 0.9rem;
+            border-radius: 9px;
+        }
+
+        .applications-search-btn {
+            min-height: 42px;
+            padding: 9px 15px;
+            font-size: 0.88rem;
+            border-radius: 9px;
+        }
+
+        .applications-chart-wrapper {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        .applications-list-card {
+            margin-top: 20px;
+        }
+
+        .applications-count {
+            font-size: 0.76rem;
+            padding: 7px 12px;
+            border-radius: 20px;
+        }
+
+        .application-item {
+            padding: 14px 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+        }
+
+        .application-student-name {
+            font-size: 0.94rem;
+            font-weight: 700;
+        }
+
+        .application-job-details {
+            font-size: 0.82rem;
+        }
+
+        .application-status {
+            padding: 6px 11px;
+            font-size: 0.74rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .application-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .application-actions .btn {
+            padding: 7px 10px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+        }
+
+        .applications-empty {
+            padding: 35px 15px;
+            text-align: center;
+        }
+
+        .applications-empty i {
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: #a6a2e9;
+        }
+
+        .applications-empty h3 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .applications-empty p {
+            font-size: 12px;
+            color: #8992a5;
+        }
+
+        @media (max-width: 900px) {
+            .applications-chart-wrapper {
+                height: 220px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .applications-header {
+                padding: 17px;
+            }
+
+            .applications-title {
+                font-size: 1.5rem;
+            }
+
+            .applications-filter-card,
+            .applications-chart-card,
+            .applications-list-card {
+                padding: 15px;
+            }
+
+            .application-item {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .application-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
 </head>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
 <body>
-    <div class="container-fluid">
-  <div class="row min-vh-100">
 
-    <!-- Sidebar -->
-    <div class="sidebar col-md-3 col-lg-2  text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
+<div class="company-app">
+    <div class="company-layout">
 
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/company/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/drive/company" class=" nav-link text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/application/company" class="nav-link active text-white">📄 Applications </a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/students/company" class="nav-link text-white">🎓 Students </a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
-      </ul>
+        <!-- SIDEBAR: KEEPING THE APPROVED DESIGN -->
+        <aside class="company-sidebar">
+
+            <div class="company-brand">
+                <div class="company-brand-icon">
+                    <i class="bi bi-buildings"></i>
+                </div>
+                <span>Company Panel</span>
+            </div>
+
+            <div class="company-sidebar-label">MENU</div>
+
+            <nav class="company-sidebar-nav">
+
+                <a href="/company/dashboard" class="company-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/drive/company" class="company-nav-link">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/application/company" class="company-nav-link active">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Applications</span>
+                </a>
+
+                <a href="/all/students/company" class="company-nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Students</span>
+                </a>
+
+            </nav>
+
+            <div class="company-sidebar-bottom">
+                <a href="/logout" class="company-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="company-main">
+
+            <div class="company-page applications-page">
+
+                <!-- PAGE HEADING -->
+                <div class="applications-header">
+                    <h1 class="applications-title">Applications</h1>
+                    <p class="applications-subtitle">
+                        Review applicants and manage their application progress.
+                    </p>
+                </div>
+
+                <!-- SEARCH AND FILTER -->
+                <div class="applications-filter-card">
+
+                    <div class="mb-3">
+                        <h2 class="applications-section-title">Find Applications</h2>
+                        <p class="applications-section-subtitle">
+                            Search by student name or filter by application status.
+                        </p>
+                    </div>
+
+                    <form method="GET" action="/application/company"
+                          class="row g-2 align-items-center">
+
+                        <div class="col-lg-6 col-md-5">
+                            <input
+                                type="text"
+                                name="search"
+                                class="form-control applications-input"
+                                placeholder="Search student name..."
+                                value="{{ search or '' }}">
+                        </div>
+
+                        <div class="col-lg-3 col-md-4">
+                            <select name="status"
+                                    class="form-select applications-select">
+
+                                <option value="all"
+                                    {% if status == 'all' %}selected{% endif %}>
+                                    All Statuses
+                                </option>
+
+                                <option value="Applied"
+                                    {% if status == 'Applied' %}selected{% endif %}>
+                                    Applied
+                                </option>
+
+                                <option value="Shortlisted"
+                                    {% if status == 'Shortlisted' %}selected{% endif %}>
+                                    Shortlisted
+                                </option>
+
+                                <option value="Rejected"
+                                    {% if status == 'Rejected' %}selected{% endif %}>
+                                    Rejected
+                                </option>
+
+                                <option value="Placed"
+                                    {% if status == 'Placed' %}selected{% endif %}>
+                                    Placed
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 col-md-3 d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary applications-search-btn flex-grow-1">
+                                <i class="bi bi-search me-1"></i>
+                                Search
+                            </button>
+
+                            <a href="/application/company"
+                               class="btn btn-light applications-search-btn">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+
+                        </div>
+
+                    </form>
+                </div>
+
+                <!-- APPLICATION ANALYTICS -->
+                <div class="applications-chart-card">
+
+                    <div class="mb-3">
+                        <h2 class="applications-section-title">
+                            Application Trends
+                        </h2>
+                        <p class="applications-section-subtitle">
+                            Number of applications received per drive.
+                        </p>
+                    </div>
+
+                    <div class="applications-chart-wrapper">
+                        <canvas id="applicationChart"></canvas>
+                    </div>
+
+                    <div id="chartEmpty"
+                         class="applications-empty"
+                         style="display:none;">
+                        <i class="bi bi-bar-chart"></i>
+                        <p>No application trend data available yet.</p>
+                    </div>
+
+                </div>
+
+                <!-- APPLICANT LIST -->
+                <div class="applications-list-card">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
+                        <div>
+                            <h2 class="applications-section-title">
+                                Applicant List
+                            </h2>
+                            <p class="applications-section-subtitle mb-0">
+                                Review and update applicant status.
+                            </p>
+                        </div>
+
+                        <span class="badge bg-light text-dark applications-count">
+                            {{ applications|length }} Applications
+                        </span>
+
+                    </div>
+
+                    {% if applications %}
+
+                        {% for application in applications %}
+
+                            <div class="application-item d-flex justify-content-between align-items-center gap-3">
+
+                                <!-- STUDENT DETAILS -->
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="application-company-icon">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <div>
+                                        <div class="application-student-name">
+                                            {{ application.student.name }}
+                                        </div>
+
+                                        <div class="application-job-details text-muted">
+                                            {{ application.drive.job_title }}
+                                            |
+                                            {{ application.drive.company.company_name }}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- STATUS AND ACTIONS -->
+                                <div class="application-actions">
+
+                                    {% if application.status == "Applied" %}
+
+                                        <span class="application-status bg-warning-subtle text-warning-emphasis">
+                                            Applied
+                                        </span>
+
+                                        <form method="POST"
+                                              action="/company/application/{{ application.application_id }}/shortlist">
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Shortlist
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                              action="/company/application/{{ application.application_id }}/reject">
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Reject
+                                            </button>
+                                        </form>
+
+                                    {% elif application.status == "Shortlisted" %}
+
+                                        <span class="application-status bg-primary-subtle text-primary">
+                                            Shortlisted
+                                        </span>
+
+                                        <form method="POST"
+                                              action="/mark_placed/{{ application.application_id }}">
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+                                                <i class="bi bi-trophy me-1"></i>
+                                                Mark as Placed
+                                            </button>
+                                        </form>
+
+                                    {% elif application.status == "Placed" %}
+
+                                        <span class="application-status bg-success-subtle text-success">
+                                            <i class="bi bi-trophy me-1"></i>
+                                            Placed
+                                        </span>
+
+                                    {% elif application.status == "Rejected" %}
+
+                                        <span class="application-status bg-danger-subtle text-danger">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Rejected
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="applications-empty">
+                            <i class="bi bi-file-earmark-text"></i>
+                            <h3>No Applications Found</h3>
+                            <p>
+                                Try changing your search or status filter.
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </main>
+
     </div>
-
-<div class="col-md-9 col-lg-10 p-4">
-  <nav class="navbar navbar-light bg-light rounded-pill shadow-sm mb-4 px-3">
-  <div class="container-fluid">
-  <span class="navbar-brand fw-bold text-dark fs-4">
-  <i class="bi bi-file-earmark-text me-1"></i>Your Applications
-  </span>
-  </div>
-  </nav>
-
-         <!--This is the search bar-->  
-        <div class="my-4 ">
-          <form method="GET" action="/application/company"
-                class="d-flex flex-wrap gap-3 align-items-center">
-
-            <!-- input -->
-            <input
-              type="text"
-              name="search"
-              class="glass-input"
-              placeholder="Search by student name"
-              style="max-width: 300px;"
-            >
-
-            <!-- dropdown -->
-            <select name="status" class="glass-select" style="max-width: 200px;">
-              <option value="Applied" {%if status == "Applied" %}selected{%endif%}>Applied</option>
-              <option value="Shortlisted"{%if status == "shortlisted"%}selected{%endif%}>Shortlisted</option>
-              <option value="Rejected"{% if status == "rejected" %}selected{%endif%}>Rejected</option>
-              <option value="Placed"{% if status == "Placed" %}selected{%endif%}>Placed</option>
-            </select>
-
-            <!-- submit -->
-            <button type="submit" class="btn btn-success">
-              Search
-            </button>
-
-          </form>
-      </div>
-      <div class="row mt-4">
-
-  <!-- LEFT: Chart -->
-  <div class="col-md-5 d-flex">
-
-    <div class="card p-3 shadow-sm w-100">
-
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0">Application Trends</h6>
-        <span class="text-muted small">Per Drive</span>
-      </div>
-
-      <div class="d-flex align-items-center justify-content-center h-100">
-        <canvas id="companyChart" style="width:100%; max-height:280px;"></canvas>
-      </div>
-
-    </div>
-
-  </div>
-<div class="col-md-7">
-
-<div class="card">
-
-<div class="card-header fw-bold">
-Applications
 </div>
 
-<div class="list-group list-group-flush" style="max-height: 400px; overflow-y: auto;">
-
-{% if applications %}
-{% for application in applications %}
-
-<div class="list-group-item">
-
-<div class="d-flex justify-content-between align-items-center">
-
-<div>
-<div class="fw-bold">
-{{ application.student.name }}
-</div>
-
-<div class="text-muted small mt-1">
-{{ application.drive.job_title }} | {{ application.drive.company.company_name }}
-</div>
-</div>
-
-<div class="d-flex align-items-center gap-2">
-
-{% if application.status == "Applied" %}
-
-<form method="POST" action="/company/application/{{ application.application_id }}/shortlist">
-<button class="btn btn-warning btn-sm">Shortlist</button>
-</form>
-
-<form method="POST" action="/company/application/{{ application.application_id }}/reject">
-<button class="btn btn-danger btn-sm">Reject</button>
-</form>
-
-{% elif application.status == "Shortlisted" %}
-
-<span class="badge rounded-pill border border-warning text-warning px-3 py-2">Shortlisted</span>
-
-<form method="POST" action="/mark_placed/{{ application.application_id }}">
-<button class="btn btn-success btn-sm">Mark as Placed</button>
-</form>
-
-{% elif application.status == "Placed" %}
-
-<span class="badge rounded-pill border border-success text-success px-3 py-2">Placed</span>
-
-{% elif application.status == "Rejected" %}
-
-<span class="badge rounded-pill border border-danger text-danger px-3 py-2">Rejected</span>
-
-{% endif %}
-
-</div>
-
-</div>
-
-</div>
-
-{% endfor %}
-{% else %}
-
-<div class="text-center text-muted py-4">
-No applications yet
-</div>
-
-{% endif %}
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-</div>
-
+<!-- APPLICATION CHART -->
 <script>
 fetch("/api/company/chart")
-  .then(res => res.json())
-  .then(data => {
-
-    new Chart(document.getElementById("companyChart"), {
-      type: "bar",
-      data: {
-        labels: data.labels,
-        datasets: [{
-          label: "Applications",
-          data: data.values,
-          backgroundColor: '#4e79a7'
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: {
-            display: false
-          }
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Unable to load chart data");
         }
-      }
-    });
+        return response.json();
+    })
+    .then(data => {
 
-  });
+        const canvas = document.getElementById("applicationChart");
+        const emptyState = document.getElementById("chartEmpty");
+
+        if (!data.labels || !data.values ||
+            data.labels.length === 0) {
+
+            canvas.style.display = "none";
+            emptyState.style.display = "block";
+            return;
+        }
+
+        new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: data.labels,
+
+                datasets: [{
+                    label: "Applications",
+                    data: data.values,
+                    backgroundColor: "#8279ed",
+                    borderRadius: 7,
+                    maxBarThickness: 42
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+
+    })
+    .catch(error => {
+        console.error("Chart error:", error);
+        document.getElementById("applicationChart").style.display = "none";
+        document.getElementById("chartEmpty").style.display = "block";
+    });
 </script>
+
 </body>
 </html>

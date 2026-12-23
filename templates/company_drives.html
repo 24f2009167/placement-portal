@@ -1,223 +1,379 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Company Drives</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <title>Placement Drives | Company Panel</title>
 
-<style>
-.sidebar a {
-  display: block;
-  padding: 12px 20px;
-  transition: transform 0.2s ease;
-}
-.sidebar a:hover {
-       transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-}
-.sidebar {
-   background: linear-gradient(180deg, #0000006d, #485b79c6);
-}
-body {
-  background: linear-gradient(540deg, rgb(35, 50, 62));
-}
-.card {
-  background: #e5e7ebbd;
-  border-radius: 20px;
-  border: none;
-  box-shadow: 10px 10px 20px rgba(0,0,0,0.2), -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 12px;
-  background: rgb(255, 255, 255);
-  margin: 8px 12px;
-  padding: 10px 12px;
-  transition: 0.25s ease;
-}
-.list-group-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 18px rgba(0,0,0,0.1);
-}
-.nav-link {
-  display: block;
-  padding: 12px 15px;
-  color: white;
-  border-radius: 15px;
-}
-.nav-link.active {
-  background-color:#536f9a;
-  color: white !important;
-}
-.glass-input {
-  background: #ffffff;
-  padding: 10px 15px;
-  border-radius: 10px;
-  border: none;
-}
-.glass-select {
-  background: #ffffff;
-  padding: 10px 15px;
-  border-radius: 10px;
-  border: none;
-}
-#btn{
-  background: linear-gradient(135deg, #4b0d58, #c1a6d9);
-}
-#btn:hover{
-  transition: transform 0.2s ease;
-  transform: translateY(-3px);
-}
-</style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='company.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='company_drives.css') }}">
 </head>
 
 <body>
 
-<div class="container-fluid">
-  <div class="row min-vh-100">
+<div class="company-app">
+    <div class="company-layout">
 
-    <div class="sidebar col-md-3 col-lg-2 text-white p-3">
-    <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
+        <!-- Sidebar -->
+        <aside class="company-sidebar">
 
-      <ul class="nav flex-column gap-2">
-      <li class="nav-item">
-      <a href="/company/dashboard" class="nav-link text-white">⚙️ Dashboard</a>
-      </li>
-      <li class="nav-item">
-      <a href="/drive/company" class="nav-link active text-white">💼 Drives</a>
-      </li>
-      <li class="nav-item">
-      <a href="/application/company" class="nav-link text-white">📄 Applications</a>
-      </li>
-      <li class="nav-item">
-      <a href="/all/students/company" class="nav-link text-white">🎓 Students</a>
-      </li>
-      <li class="nav-item">
-      <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-      </li>
-      </ul>
+            <div class="company-brand">
+                <div class="company-brand-icon">
+                    <i class="bi bi-buildings"></i>
+                </div>
+                <span>Company Panel</span>
+            </div>
+
+            <div class="company-sidebar-label">MENU</div>
+
+            <nav class="company-sidebar-nav">
+
+                <a href="/company/dashboard" class="company-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/drive/company" class="company-nav-link active">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/application/company" class="company-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Applications</span>
+                </a>
+
+                <a href="/all/students/company" class="company-nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Students</span>
+                </a>
+
+            </nav>
+
+            <div class="company-sidebar-bottom">
+                <a href="/logout" class="company-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="company-main">
+
+            <div class="company-drives-page">
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="company-alert-container">
+                            {% for message in messages %}
+                                <div class="company-alert" role="alert">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>{{ message }}</span>
+
+                                    <button type="button"
+                                            class="company-alert-close"
+                                            aria-label="Dismiss alert"
+                                            onclick="this.parentElement.remove()">
+                                        &times;
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Heading -->
+                <section class="drives-page-heading">
+
+                    <div>
+                        <div class="drives-eyebrow">OPPORTUNITY MANAGEMENT</div>
+
+                        <h1>Your Placement Drives</h1>
+
+                        <p>
+                            Create opportunities, track approval status
+                            and manage your recruitment drives.
+                        </p>
+                    </div>
+
+                    <a href="/company/create_drive?next={{ request.full_path | urlencode }}"
+                       class="drives-create-button">
+                        <i class="bi bi-plus-lg"></i>
+                        Create New Drive
+                    </a>
+
+                </section>
+
+                <!-- Search and Filters -->
+                <section class="drives-filter-card">
+
+                    <form method="GET"
+                          action="/drive/company"
+                          class="drives-filter-form">
+
+                        <div class="drives-search-field">
+
+                            <i class="bi bi-search"></i>
+
+                            <input
+                                type="text"
+                                name="search"
+                                placeholder="Search by job title..."
+                                value="{{ search if search else '' }}"
+                            >
+
+                        </div>
+
+                        <div class="drives-status-field">
+
+                            <i class="bi bi-funnel"></i>
+
+                            <select name="status">
+
+                                <option value=""
+                                    {% if not status %}selected{% endif %}>
+                                    All Statuses
+                                </option>
+
+                                <option value="approved"
+                                    {% if status == 'approved' %}selected{% endif %}>
+                                    Approved
+                                </option>
+
+                                <option value="rejected"
+                                    {% if status == 'rejected' %}selected{% endif %}>
+                                    Rejected
+                                </option>
+
+                                <option value="pending"
+                                    {% if status == 'pending' %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="false"
+                                    {% if status == 'false' %}selected{% endif %}>
+                                    Closed
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <button type="submit" class="drives-filter-button">
+                            <i class="bi bi-search"></i>
+                            Apply Filters
+                        </button>
+
+                        {% if search or status %}
+                            <a href="/drive/company"
+                               class="drives-reset-button">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                Reset
+                            </a>
+                        {% endif %}
+
+                    </form>
+
+                </section>
+
+                <!-- Drives List -->
+                <section class="drives-list-card">
+
+                    <div class="drives-list-header">
+
+                        <div>
+                            <h2>Drives Created by Your Company</h2>
+                            <p>Manage and monitor your placement opportunities.</p>
+                        </div>
+
+                        <span class="drives-count">
+                            {{ drives|length }}
+                            {{ 'Drive' if drives|length == 1 else 'Drives' }}
+                        </span>
+
+                    </div>
+
+                    <div class="drives-list">
+
+                        {% if drives %}
+
+                            {% for drive in drives %}
+
+                                <article class="drive-item">
+
+                                    <div class="drive-item-main">
+
+                                        <div class="drive-item-icon">
+                                            <i class="bi bi-briefcase"></i>
+                                        </div>
+
+                                        <div class="drive-item-info">
+
+                                            <h3>{{ drive.job_title }}</h3>
+
+                                            <div class="drive-item-meta">
+
+                                                <span>
+                                                    <i class="bi bi-calendar-event"></i>
+                                                    Deadline:
+                                                    {{ drive.application_deadline }}
+                                                </span>
+
+                                                <span>
+                                                    <i class="bi bi-wallet2"></i>
+                                                    {{ drive.salary if drive.salary else 'Not specified' }}
+                                                </span>
+
+                                            </div>
+
+                                            <div class="drive-item-statuses">
+
+                                                {% if drive.status == "approved" %}
+
+                                                    <span class="drive-status approved">
+                                                        <i class="bi bi-check-circle"></i>
+                                                        Approved
+                                                    </span>
+
+                                                {% elif drive.status == "rejected" %}
+
+                                                    <span class="drive-status rejected">
+                                                        <i class="bi bi-x-circle"></i>
+                                                        Rejected
+                                                    </span>
+
+                                                {% else %}
+
+                                                    <span class="drive-status pending">
+                                                        <i class="bi bi-clock"></i>
+                                                        Pending
+                                                    </span>
+
+                                                {% endif %}
+
+                                                {% if drive.is_active == True
+                                                      and drive.application_deadline >= current_date %}
+
+                                                    <span class="drive-status active">
+                                                        <i class="bi bi-circle-fill"></i>
+                                                        Active
+                                                    </span>
+
+                                                {% else %}
+
+                                                    <span class="drive-status closed">
+                                                        <i class="bi bi-lock"></i>
+                                                        Closed
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="drive-item-actions">
+
+                                        {% if drive.is_active == True
+                                              and drive.application_deadline >= current_date %}
+
+                                            <form method="POST"
+                                                  action="/company/drive/{{ drive.drive_id }}/close"
+                                                  onsubmit="return confirm('Are you sure you want to close this placement drive?');">
+
+                                                <button type="submit"
+                                                        class="drive-close-button">
+                                                    <i class="bi bi-lock"></i>
+                                                    Close Drive
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                        <a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path | urlencode }}"
+                                           class="drive-details-button">
+
+                                            View Details
+                                            <i class="bi bi-arrow-up-right"></i>
+
+                                        </a>
+
+                                    </div>
+
+                                </article>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="drives-empty-state">
+
+                                <div class="drives-empty-icon">
+                                    <i class="bi bi-briefcase"></i>
+                                </div>
+
+                                <h3>No Placement Drives Found</h3>
+
+                                <p>
+                                    {% if search or status %}
+                                        No drives match your current search or filters.
+                                        Try adjusting your filters.
+                                    {% else %}
+                                        You haven't created any placement drives yet.
+                                        Create your first drive to get started.
+                                    {% endif %}
+                                </p>
+
+                                {% if search or status %}
+
+                                    <a href="/drive/company"
+                                       class="drives-reset-empty">
+                                        Clear Filters
+                                    </a>
+
+                                {% else %}
+
+                                    <a href="/company/create_drive?next={{ request.full_path | urlencode }}"
+                                       class="drives-create-button">
+                                        <i class="bi bi-plus-lg"></i>
+                                        Create New Drive
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+                <footer class="company-footer">
+                    Placement Portal
+                    <span>·</span>
+                    Company Placement Drives
+                </footer>
+
+            </div>
+
+        </main>
+
     </div>
-
-    <div class="col-md-9 col-lg-10 p-4">
-
-      <nav class="navbar navbar-light bg-light rounded-pill shadow-sm mb-4 px-3">
-      <div class="container-fluid">
-
-      <span class="navbar-brand fw-bold text-dark fs-4">
-      <i class="bi bi-briefcase-fill me-1"></i> Your Drives
-      </span>
-
-      <a href="/company/create_drive?next={{ request.full_path }}" class="btn rounded-pill text-white px-3 py-2" id="btn">
-      <i class="bi bi-plus-circle me-1"></i> Create Drive
-      </a>
-
-    </div>
-    </nav>
-
-<div class="card-body mb-3">
-<form method="GET" action="/drive/company" class="d-flex flex-wrap gap-3 align-items-center">
-
-<input type="text" name="search" class="glass-input" placeholder="Search drive by name" style="max-width: 250px;">
-
-<select name="status" class="glass-select" style="max-width: 180px;">
-<option value="">All</option>
-<option value="approved">Approved</option>
-<option value="rejected">Rejected</option>
-<option value="pending">Pending</option>
-<option value="false">Closed</option>
-</select>
-
-<button type="submit" class="btn btn-success">Search</button>
-
-</form>
-</div>
-
-<div class="card">
-
-<div class="card-header fw-bold">
-Drives Created by Your Company
-</div>
-
-<div class="list-group list-group-flush">
-
-{% if drives %}
-{% for drive in drives %}
-
-<div class="list-group-item">
-
-<div class="d-flex justify-content-between align-items-center">
-
-<div>
-<div class="fw-bold">
-<i class="bi bi-rocket-takeoff me-1"></i> {{ drive.job_title }}
-</div>
-
-<div class="text-muted small mt-1">
-<i class="bi bi-calendar-event me-1"></i> {{ drive.application_deadline }} |
-<i class="bi bi-wallet2 me-1"></i> {{ drive.salary }}
-</div>
-</div>
-
-<div class="d-flex align-items-center gap-2">
-
-{% if drive.status == "approved" %}
-<span class="badge rounded-pill border border-success text-success px-3 py-2">Approved</span>
-{% elif drive.status == "rejected" %}
-<span class="badge rounded-pill border border-danger text-danger px-3 py-2">Rejected</span>
-{% else %}
-<span class="badge rounded-pill border border-warning text-warning px-3 py-2">Pending</span>
-{% endif %}
-<div class="d-flex align-items-center gap-2">
-
-  {% if drive.is_active == True and drive.application_deadline >= current_date %}
-    
-    <span class="badge rounded-pill border border-success text-success px-3 py-2">
-      Active
-    </span>
-
-    <form method="POST" action="/company/drive/{{ drive.drive_id }}/close">
-      <button class="btn btn-danger btn-sm rounded-pill">
-        Close
-      </button>
-    </form>
-
-  {% else %}
-
-    <span class="badge rounded-pill border border-secondary text-secondary px-3 py-2">
-      Closed
-    </span>
-
-  {% endif %}
-
-</div>
-<a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path }}"
-class="btn btn-dark rounded-pill px-3">
-View Details <i class="bi bi-box-arrow-up-right ms-1"></i>
-</a>
-
-</div>
-
-</div>
-
-</div>
-
-{% endfor %}
-{% else %}
-<div class="list-group-item text-center text-muted">
-No placement drives available right now.
-</div>
-{% endif %}
-
-</div>
-
-</div>
-
-</div>
-
-</div>
 </div>
 
 </body>

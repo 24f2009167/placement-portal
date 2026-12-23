@@ -3,245 +3,384 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Company Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
-    <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-       background: linear-gradient(180deg, #0000006d, #485b79c6);
-    }
-    body{
-      background: linear-gradient(540deg, rgb(35, 50, 62));
-    }
-    .card {
-      border-radius: 10px;
-      border: none;
-      box-shadow: 10px 10px 20px rgba(0,0,0,0.2), -5px -5px 15px rgba(255,255,255,0.1);
-    }
-    .list-group-item {
-      border-radius: 20px;
-      background: #fff;
-      margin: 8px 0;
-      width: 100%;
-      padding: 12px 16px;
-      transition: 0.25s ease;
-    }
-    .list-group-item:hover {
-      transform: translateY(-2px);
-    }
-    .list-group {
-      margin-top: 2rem;
-      background: transparent;
-      padding: 0;
-      width: 100%;
-      border-radius: 12px;
-    }
-    .action-card {
-      border-radius: 12px;
-      background: #ffffff;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      min-height: 350px;
-    }
-    .custom-btn-dark {
-      background: #7b7bb1;
-      color: white;
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .custom-btn-dark:hover {
-      background: #9999b686;
-    }
-    .custom-btn-primary {
-      background: linear-gradient(90deg, #3e2f50, #ad63a2);
-      color: white;
-      border-radius: 5px;
-      padding: 10px;
-      border: none;
-    }
-    .custom-btn-primary:hover {
-      opacity: 0.9;
-    }
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      border-radius: 15px;
-    } 
-    .nav-link.active {
-      background-color: #536f9a;
-      color: white !important;
-    } 
-    .glass-card {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
-  padding: 20px;
-  backdrop-filter: blur(10px);
-}
-    </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">    
+
+    <title>Company Dashboard | Placement Portal</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='company.css') }}">
 </head>
+
 <body>
-<div class="container-fluid">
-<div class="row min-vh-100">
 
-<div class="sidebar col-md-3 col-lg-2 text-white p-3">
-  <h5 class="text-center fw-bold mb-4">🖥️ Company Panel</h5>
-  <ul class="nav flex-column gap-2">
-    <li class="nav-item">
-      <a href="/company/dashboard" class="nav-link active text-white">⚙️ Dashboard</a>
-    </li>
-    <li class="nav-item">
-      <a href="/drive/company" class="nav-link text-white">💼 Drives</a>
-    </li>
-    <li class="nav-item">
-      <a href="/application/company" class="nav-link text-white">📄 Applications</a>
-    </li>
-    <li class="nav-item">
-      <a href="/all/students/company" class="nav-link text-white">🎓 Students</a>
-    </li>
-    <li class="nav-item">
-      <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-    </li>
-  </ul>
-</div>
+<div class="company-app">
+    <div class="company-layout">
 
-<div class="col-md-9 col-lg-10 p-4">
+        <!-- Sidebar -->
+        <aside class="company-sidebar">
 
-{% with messages = get_flashed_messages() %}
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-warning alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
-{% endwith %}
+            <div class="company-brand">
+                <div class="company-brand-icon">
+                    <i class="bi bi-buildings"></i>
+                </div>
+                <span>Company Panel</span>
+            </div>
 
-<div class="row mt-2">
+            <div class="company-sidebar-label">MENU</div>
 
-<div class="col-md-8">
+            <nav class="company-sidebar-nav">
 
-<div class="d-flex align-items-center gap-2 mb-3">
-  <h1><i class="bi bi-buildings text-white"></i></h1>
-  <h1 class="text-white">Welcome, {{ company.company_name }}</h1>
-</div>
+                <a href="/company/dashboard"
+                   class="company-nav-link active">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
 
-<div class="text-white mb-3" style="font-size: large;">
-  Manage placement drives & applications
-</div>
+                <a href="/drive/company"
+                   class="company-nav-link">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
 
-<div class="d-flex gap-5" style="margin-top: 3rem; height: 10rem;">
-  <div class="card p-4" style="width: 22rem; background-color: #ffffff;">
-    <h2 class="fw-bold mt-3">{{ drives|length }}</h2>
-    <p class="mb-0">Active Drives</p>
-  </div>
+                <a href="/application/company"
+                   class="company-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Applications</span>
+                </a>
 
-  <div class="card p-4" style="width: 22rem; background-color: #ffffff;">
-    <h2 class="fw-bold mt-3">{{ applications|length }}</h2>
-    <p class="mb-0">Total Applications</p>
-  </div>
-</div>
+                <a href="/all/students/company"
+                   class="company-nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Students</span>
+                </a>
 
-</div>
+            </nav>
 
-<div class="col-md-4">
+            <div class="company-sidebar-bottom">
+                <a href="/logout" class="company-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
 
-<div class="card action-card p-4">
-  <div class="d-flex align-items-center gap-2 mb-3">
-    <i class="bi bi-buildings"></i>
-    <h5 class="fw-bold m-0">{{ company.company_name }}</h5>
-  </div>
+        </aside>
 
-  <p class="text-muted small mb-4">
-    Manage your company profile and create placement drives.
-  </p>
+        <!-- Main Content -->
+        <main class="company-main">
 
-  <p>Company Name: {{ company.company_name }}</p>
-  <p>HR Name: {{ company.hr_name }}</p>
+            <div class="company-page">
 
-  <div class="d-grid gap-3">
-    <a href="/edit/company/details" class="btn custom-btn-dark">
-      Edit Details
-    </a>
-    <a href="/company/create_drive" class="btn custom-btn-primary">
-      + Create Drive
-    </a>
-  </div>
-</div>
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="company-alert-container">
+                            {% for message in messages %}
+                                <div class="company-alert" role="alert">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>{{ message }}</span>
+                                    <button type="button"
+                                            class="company-alert-close"
+                                            aria-label="Dismiss alert"
+                                            onclick="this.parentElement.remove()">
+                                        &times;
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
 
-</div>
+                <!-- Page Heading -->
+                <section class="company-welcome">
 
-</div>
+                    <div>
+                        <div class="company-eyebrow">
+                            COMPANY OVERVIEW
+                        </div>
 
-<div class="row">
-<div class="col-12">
+                        <h1>
+                            Welcome, {{ company.company_name }}
+                        </h1>
 
-<div class="glass-card mt-4">
+                        <p>
+                            Manage your placement drives, review applications
+                            and connect with potential candidates.
+                        </p>
+                    </div>
 
-<div class="fw-bold mb-3 text-white">
-  <h4>Here are your active placement drives</h4>
-</div>
+                    <div class="company-welcome-icon">
+                        <i class="bi bi-buildings"></i>
+                    </div>
 
-<div class="list-group list-group-flush">
-{% if drives %}
-  {% for drive in drives %}
+                </section>
 
-  <div class="list-group-item">
+                <!-- Statistics -->
+                <section class="company-stats-grid">
 
-    <div class="d-flex justify-content-between align-items-center">
+                    <div class="company-stat-card">
 
-      <div>
-        <div class="fw-bold">
-          <i class="bi bi-rocket-takeoff me-2"></i>{{ drive.job_title }}
-        </div>
+                        <div class="company-stat-top">
+                            <div class="company-stat-icon purple">
+                                <i class="bi bi-briefcase"></i>
+                            </div>
+                            <span class="company-stat-caption">
+                                Placement
+                            </span>
+                        </div>
 
-        <div class="text-muted small mt-1">
-          <i class="bi bi-calendar-event me-1"></i>{{ drive.application_deadline }} |
-          <i class="bi bi-wallet me-1"></i>{{ drive.salary }}
-        </div>
-      </div>
+                        <div class="company-stat-number">
+                            {{ active_drives }}
+                        </div>
 
-      <div class="d-flex align-items-center gap-2">
+                        <div class="company-stat-label">
+                            Active Drives
+                        </div>
 
-        <a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path }}"
-           class="btn btn-dark btn-sm rounded-pill px-4 py-2">
-          View<i class="bi bi-box-arrow-up-right ms-2"></i>
-        </a>
+                        <div class="company-stat-footer">
+                            Currently active placement drives
+                        </div>
 
-      </div>
+                    </div>
+
+                    <div class="company-stat-card">
+
+                        <div class="company-stat-top">
+                            <div class="company-stat-icon blue">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <span class="company-stat-caption">
+                                Candidates
+                            </span>
+                        </div>
+
+                        <div class="company-stat-number">
+                            {{ applications|length }}
+                        </div>
+
+                        <div class="company-stat-label">
+                            Total Applications
+                        </div>
+
+                        <div class="company-stat-footer">
+                            Applications received across your drives
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Company Profile and Quick Actions -->
+                <section class="company-content-grid">
+
+                    <div class="company-section-card company-profile-card">
+
+                        <div class="company-section-heading">
+                            <div>
+                                <h2>Company Profile</h2>
+                                <p>Your registered company information</p>
+                            </div>
+
+                            <div class="company-profile-icon">
+                                <i class="bi bi-building"></i>
+                            </div>
+                        </div>
+
+                        <div class="company-profile-details">
+
+                            <div class="company-detail-row">
+                                <span class="company-detail-label">
+                                    Company Name
+                                </span>
+                                <span class="company-detail-value">
+                                    {{ company.company_name }}
+                                </span>
+                            </div>
+
+                            <div class="company-detail-row">
+                                <span class="company-detail-label">
+                                    HR Representative
+                                </span>
+                                <span class="company-detail-value">
+                                    {{ company.hr_name }}
+                                </span>
+                            </div>
+
+                            <div class="company-detail-row">
+                                <span class="company-detail-label">
+                                    Registered Email
+                                </span>
+                                <span class="company-detail-value">
+                                    {{ company.email }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <a href="/edit/company/details"
+                           class="company-secondary-button">
+                            <i class="bi bi-pencil-square"></i>
+                            Edit Company Details
+                        </a>
+
+                    </div>
+
+                    <div class="company-section-card company-actions-card">
+
+                        <div class="company-section-heading">
+                            <div>
+                                <h2>Quick Actions</h2>
+                                <p>Manage your placement activities</p>
+                            </div>
+                        </div>
+
+                        <a href="/company/create_drive"
+                           class="company-primary-action">
+
+                            <div class="company-action-icon">
+                                <i class="bi bi-plus-lg"></i>
+                            </div>
+
+                            <div class="company-action-text">
+                                <strong>Create Placement Drive</strong>
+                                <span>Post a new opportunity for students</span>
+                            </div>
+
+                            <i class="bi bi-arrow-right company-action-arrow"></i>
+
+                        </a>
+
+                        <a href="/application/company"
+                           class="company-secondary-action">
+
+                            <div class="company-action-icon blue">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+
+                            <div class="company-action-text">
+                                <strong>Review Applications</strong>
+                                <span>View and manage student applications</span>
+                            </div>
+
+                            <i class="bi bi-arrow-right company-action-arrow"></i>
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+                <!-- Active Placement Drives -->
+                <section class="company-section-card company-drives-section">
+
+                    <div class="company-section-heading company-drives-heading">
+
+                        <div>
+                            <h2>Active Placement Drives</h2>
+                            <p>
+                                An overview of your currently active opportunities.
+                            </p>
+                        </div>
+
+                        <a href="/drive/company"
+                           class="company-view-all">
+                            View All Drives
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                    <div class="company-drives-list">
+
+                        {% if drives %}
+
+                            {% for drive in drives %}
+
+                                <div class="company-drive-item">
+
+                                    <div class="company-drive-main">
+
+                                        <div class="company-drive-icon">
+                                            <i class="bi bi-briefcase"></i>
+                                        </div>
+
+                                        <div class="company-drive-info">
+
+                                            <h3>{{ drive.job_title }}</h3>
+
+                                            <div class="company-drive-meta">
+
+                                                <span>
+                                                    <i class="bi bi-calendar-event"></i>
+                                                    Deadline:
+                                                    {{ drive.application_deadline }}
+                                                </span>
+
+                                                <span>
+                                                    <i class="bi bi-wallet2"></i>
+                                                    {{ drive.salary if drive.salary else 'Not specified' }}
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <a href="/company/drive/details/{{ drive.drive_id }}?next={{ request.full_path | urlencode }}"
+                                       class="company-drive-button">
+
+                                        View Details
+                                        <i class="bi bi-arrow-up-right"></i>
+
+                                    </a>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="company-empty-state">
+
+                                <div class="company-empty-icon">
+                                    <i class="bi bi-briefcase"></i>
+                                </div>
+
+                                <h3>No Active Placement Drives</h3>
+
+                                <p>
+                                    You don't have any active placement drives
+                                    at the moment. Create a new drive to get started.
+                                </p>
+
+                                <a href="/company/create_drive"
+                                   class="company-primary-button">
+                                    <i class="bi bi-plus-lg"></i>
+                                    Create a Drive
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+                <footer class="company-footer">
+                    Placement Portal
+                    <span>·</span>
+                    Company Dashboard
+                </footer>
+
+            </div>
+
+        </main>
 
     </div>
-
-  </div>
-
-  {% endfor %}
-{% else %}
-  <div class="list-group-item text-center text-muted">
-    No placement drives available right now.
-  </div>
-{% endif %}
-
 </div>
 
-</div>
-</div>
-</div>
-
-</div>
-</div>
-</div>
 </body>
 </html>

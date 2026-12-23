@@ -710,6 +710,7 @@ def view_drive_student(drive_id):
     return render_template("drive_details_student.html", drive = drive, next_url=next_url)
 
 #-----------THIS IS FOR THE APPLICATIONS TO BE DISPLAYED FOR STUDENTS---------
+
 @app.route("/student/application")
 @login_required
 def student_applications():
@@ -718,16 +719,32 @@ def student_applications():
 
     student_id = current_user.id
     status = request.args.get("status", "all")
-    search = request.args.get("search")
+    search = request.args.get("search", "").strip()
 
-    query = Application.query.filter(Application.student_id == student_id)
+    query = Application.query.filter(
+        Application.student_id == student_id
+    )
+
     if status != "all":
-        query = query.filter(Application.status == status)
-    if search:
-        query = query.join(PlacementDrive).filter(PlacementDrive.job_title.ilike(f"%{search}%"))
-    applications = query.order_by(Application.applied_on.desc()).all()
+        query = query.filter(
+            Application.status == status
+        )
 
-    return render_template("student_applications.html", applications=applications)
+    if search:
+        query = query.join(PlacementDrive).filter(
+            PlacementDrive.job_title.ilike(f"%{search}%")
+        )
+
+    applications = query.order_by(
+        Application.applied_on.desc()
+    ).all()
+
+    return render_template(
+        "student_applications.html",
+        applications=applications,
+        status=status,
+        search=search
+    )
 
 @app.route("/student/edit/profile", methods=["GET", "POST"])
 @login_required

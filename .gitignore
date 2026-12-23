@@ -1,0 +1,41 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node dependencies
+node_modules/
+
+# Generated files
+*.log
+.DS_Store
+Thumbs.db
+
+# Python testing and tooling
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local databases and instance data
+instance/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Student uploads and private files
+uploads/
+static/uploads/
+resumes/

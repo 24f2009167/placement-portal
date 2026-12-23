@@ -1,258 +1,1004 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Student Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Application Status | Student Portal</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
-    .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(68, 67, 92);
-    }
-    .sidebar{
-    background: linear-gradient(180deg, #22212172, #15274392);
-    }
-    .navbar{
-     background: linear-gradient(rgba(39, 45, 56, 0.829));
-    }
-    body{
-       background: linear-gradient(540deg,  rgba(63, 85, 103, 0.909));
-    }
-    .glass-select {
-      background: #ffffff;
-      color: rgb(0, 0, 0); 
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input {
-      background: #ffffff;
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input:focus,
-    .glass-select:focus {
-      box-shadow:
-        0 0 10px rgba(96, 165, 250, 0.5),
-        0 0 20px rgba(96, 165, 250, 0.4);
-    }
-    .card {
-    background: #e5e7ebb3;
-    border-radius: 20px;
-    border: none;
+        * {
+            box-sizing: border-box;
+        }
 
-    box-shadow:
-      10px 10px 20px rgba(0, 0, 0, 0.333),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.984);
-  margin: 8px 12px;
-  padding: 8px 10px;
-  transition: 0.25s ease;
-}
+        body {
+            font-family: 'Inter', sans-serif;
+        }
 
-.list-group-item:hover {
-  background: rgba(255, 255, 255, 0.589);
-  transform: translateX(4px);
-}
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
-.nav-link.active {
-    background-color: #6297eba8;
-    color: white !important;
-    padding-left: 12px;
-    border-radius: 15px;
-} 
-  </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">  
+        .applications-page {
+            width: 100%;
+            padding: 28px;
+        }
+
+        .applications-heading {
+            margin-bottom: 25px;
+        }
+
+        .applications-heading h1 {
+            color: #202b42;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .applications-heading p {
+            color: #7d879b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* Statistics */
+
+        .application-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .application-stat-card {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 15px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .stat-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-icon.purple {
+            background: #f0efff;
+            color: #7167df;
+        }
+
+        .stat-icon.orange {
+            background: #fff4e5;
+            color: #dc9132;
+        }
+
+        .stat-icon.red {
+            background: #fdecec;
+            color: #d75a5a;
+        }
+
+        .stat-icon.green {
+            background: #e8f8ef;
+            color: #218653;
+        }
+
+        .stat-number {
+            color: #202b42;
+            font-size: 27px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: #7d879b;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 7px;
+        }
+
+        /* Charts */
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 20px;
+            margin-bottom: 27px;
+        }
+
+        .analytics-card {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 16px;
+            padding: 21px;
+            min-width: 0;
+        }
+
+        .analytics-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .analytics-card-header h3 {
+            color: #202b42;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .analytics-card-header span {
+            color: #8992a5;
+            font-size: 11px;
+        }
+
+        .doughnut-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 280px;
+            height: 250px;
+            margin: 0 auto;
+        }
+
+        .bar-wrapper {
+            position: relative;
+            width: 100%;
+            height: 250px;
+        }
+
+        .chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .chart-center strong {
+            display: block;
+            color: #202b42;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .chart-center span {
+            color: #8992a5;
+            font-size: 11px;
+        }
+
+        .chart-empty {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            height: 230px;
+            color: #8992a5;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* Applications */
+
+        .applications-section {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 16px;
+            padding: 21px;
+        }
+
+        .applications-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .applications-section-header h2 {
+            color: #202b42;
+            font-size: 18px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .applications-section-header span {
+            color: #8992a5;
+            font-size: 12px;
+        }
+
+        /* Search and Filters */
+
+        .application-filters {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .application-search {
+            display: flex;
+            flex: 1;
+            min-width: 220px;
+            max-width: 440px;
+            gap: 9px;
+        }
+
+        .application-search input,
+        .application-filters select {
+            height: 42px;
+            border: 1px solid #e8eaf2;
+            border-radius: 9px;
+            background: #fafaff;
+            color: #303b52;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .application-search input {
+            width: 100%;
+            padding: 0 13px;
+        }
+
+        .application-filters select {
+            padding: 0 30px 0 12px;
+            cursor: pointer;
+        }
+
+        .application-search input:focus,
+        .application-filters select:focus {
+            border-color: #8279ed;
+            box-shadow: 0 0 0 3px rgba(130, 121, 237, 0.12);
+        }
+
+        .filter-button {
+            height: 42px;
+            padding: 0 17px;
+            border: none;
+            border-radius: 9px;
+            background: #8279ed;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-button:hover {
+            background: #7167df;
+        }
+
+        /* Application Cards */
+
+        .application-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .application-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 17px;
+            border: 1px solid #edf0f5;
+            border-radius: 12px;
+            transition: background 0.2s ease, border 0.2s ease;
+        }
+
+        .application-item:hover {
+            background: #fafaff;
+            border-color: #dedbff;
+        }
+
+        .application-main {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .application-company-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 11px;
+            background: #f0efff;
+            color: #7167df;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .application-job-title {
+            color: #303b52;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .application-company {
+            color: #8992a5;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .application-date {
+            color: #8992a5;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .application-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .application-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .application-status.applied {
+            background: #f0efff;
+            color: #7167df;
+        }
+
+        .application-status.shortlisted {
+            background: #fff4df;
+            color: #a66b0a;
+        }
+
+        .application-status.rejected {
+            background: #fdecec;
+            color: #c43d3d;
+        }
+
+        .application-status.placed {
+            background: #e8f8ef;
+            color: #218653;
+        }
+
+        .view-drive-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid #dedbff;
+            border-radius: 9px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .view-drive-button:hover {
+            background: #8279ed;
+            color: #fff;
+            border-color: #8279ed;
+        }
+
+        /* Empty State */
+
+        .applications-empty {
+            padding: 45px 20px;
+            text-align: center;
+            border: 1px dashed #dfe1ed;
+            border-radius: 13px;
+        }
+
+        .applications-empty i {
+            display: block;
+            color: #a6a2e9;
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .applications-empty h3 {
+            color: #303b52;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .applications-empty p {
+            color: #8992a5;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        @media (max-width: 1100px) {
+            .application-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .applications-page {
+                padding: 18px;
+            }
+
+            .applications-heading h1 {
+                font-size: 22px;
+            }
+
+            .application-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .application-actions {
+                justify-content: flex-start;
+                margin-left: 57px;
+            }
+
+            .applications-section {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .application-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .application-stat-card {
+                padding: 13px;
+            }
+
+            .stat-number {
+                font-size: 23px;
+            }
+
+            .application-search {
+                flex-wrap: wrap;
+                max-width: none;
+            }
+
+            .filter-button {
+                width: 100%;
+            }
+
+            .application-actions {
+                margin-left: 0;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .application-actions > * {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container-fluid">
-  <div class="row min-vh-100">
+<div class="student-app">
+    <div class="student-layout">
 
-    <!-- side navbar -->
-    <div class="sidebar col-md-3 col-lg-2  text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Student Panel</h5>
+        <!-- Sidebar -->
+        <aside class="student-sidebar">
 
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/student/dashboard" class=" nav-link text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/companies" class=" nav-link text-white">🏛️ Companies</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/drives" class=" nav-link text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/student/application" class="nav-link active text-white">📄 Application Status</a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
-      </ul>
+            <div class="student-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>Student Panel</span>
+            </div>
+
+            <div class="student-sidebar-label">MENU</div>
+
+            <nav class="student-sidebar-nav">
+
+                <a href="/student/dashboard" class="student-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/student/companies" class="student-nav-link">
+                    <i class="bi bi-buildings"></i>
+                    <span>Companies</span>
+                </a>
+
+                <a href="/student/drives" class="student-nav-link">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/student/application" class="student-nav-link active">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Application Status</span>
+                </a>
+
+            </nav>
+
+            <div class="student-sidebar-bottom">
+                <a href="/logout" class="student-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="student-main">
+
+            <div class="applications-page">
+
+                <div class="applications-heading">
+                    <h1>Application Status</h1>
+                    <p>Track your placement applications and monitor your progress.</p>
+                </div>
+
+                <!-- Calculate counts from actual application records -->
+                {% set ns = namespace(applied=0, shortlisted=0, rejected=0, placed=0) %}
+
+                {% for application in applications %}
+                    {% if application.status == 'Applied' %}
+                        {% set ns.applied = ns.applied + 1 %}
+                    {% elif application.status == 'Shortlisted' %}
+                        {% set ns.shortlisted = ns.shortlisted + 1 %}
+                    {% elif application.status == 'Rejected' %}
+                        {% set ns.rejected = ns.rejected + 1 %}
+                    {% elif application.status == 'Placed' %}
+                        {% set ns.placed = ns.placed + 1 %}
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Summary Cards -->
+                <div class="application-stats">
+
+                    <div class="application-stat-card">
+                        <div class="stat-card-top">
+                            <div class="stat-icon purple">
+                                <i class="bi bi-send"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number">{{ ns.applied }}</div>
+                        <div class="stat-label">Applied</div>
+                    </div>
+
+                    <div class="application-stat-card">
+                        <div class="stat-card-top">
+                            <div class="stat-icon orange">
+                                <i class="bi bi-star"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number">{{ ns.shortlisted }}</div>
+                        <div class="stat-label">Shortlisted</div>
+                    </div>
+
+                    <div class="application-stat-card">
+                        <div class="stat-card-top">
+                            <div class="stat-icon red">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number">{{ ns.rejected }}</div>
+                        <div class="stat-label">Rejected</div>
+                    </div>
+
+                    <div class="application-stat-card">
+                        <div class="stat-card-top">
+                            <div class="stat-icon green">
+                                <i class="bi bi-trophy"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number">{{ ns.placed }}</div>
+                        <div class="stat-label">Placed</div>
+                    </div>
+
+                </div>
+
+                <!-- Analytics -->
+                <div class="analytics-grid">
+
+                    <div class="analytics-card">
+
+                        <div class="analytics-card-header">
+                            <h3>Application Distribution</h3>
+                            <span>By status</span>
+                        </div>
+
+                        <div class="doughnut-wrapper" id="doughnutWrapper">
+
+                            <canvas id="studentChart"></canvas>
+
+                            <div class="chart-center">
+                                <strong>{{ applications|length }}</strong>
+                                <span>Total Applications</span>
+                            </div>
+
+                        </div>
+
+                        <div class="chart-empty" id="doughnutEmpty">
+                            No application data available yet.
+                        </div>
+
+                    </div>
+
+                    <div class="analytics-card">
+
+                        <div class="analytics-card-header">
+                            <h3>Application Overview</h3>
+                            <span>Compare outcomes</span>
+                        </div>
+
+                        <div class="bar-wrapper" id="barWrapper">
+                            <canvas id="applicationBarChart"></canvas>
+                        </div>
+
+                        <div class="chart-empty" id="barEmpty">
+                            No application data available yet.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Application List -->
+                <section class="applications-section">
+
+                    <div class="applications-section-header">
+                        <h2>
+                            <i class="bi bi-file-earmark-check me-2"></i>
+                            My Applications
+                        </h2>
+
+                        <span>{{ applications|length }} shown</span>
+                    </div>
+
+                    <!-- Search and Filter -->
+                    <form method="GET"
+                          action="/student/application"
+                          class="application-filters">
+
+                        <div class="application-search">
+                            <input
+                                type="text"
+                                name="search"
+                                placeholder="Search by job title..."
+                                value="{{ search if search else '' }}"
+                            >
+                        </div>
+
+                        <select name="status">
+                            <option value="all" {% if status == 'all' %}selected{% endif %}>
+                                All Applications
+                            </option>
+
+                            <option value="Applied" {% if status == 'Applied' %}selected{% endif %}>
+                                Applied
+                            </option>
+
+                            <option value="Shortlisted" {% if status == 'Shortlisted' %}selected{% endif %}>
+                                Shortlisted
+                            </option>
+
+                            <option value="Rejected" {% if status == 'Rejected' %}selected{% endif %}>
+                                Rejected
+                            </option>
+
+                            <option value="Placed" {% if status == 'Placed' %}selected{% endif %}>
+                                Placed
+                            </option>
+                        </select>
+
+                        <button type="submit" class="filter-button">
+                            <i class="bi bi-search"></i>
+                            Apply Filters
+                        </button>
+
+                    </form>
+
+                    <!-- Application Cards -->
+                    <div class="application-list">
+
+                        {% if applications %}
+
+                            {% for application in applications %}
+
+                                <div class="application-item">
+
+                                    <div class="application-main">
+
+                                        <div class="application-company-icon">
+                                            <i class="bi bi-buildings"></i>
+                                        </div>
+
+                                        <div>
+
+                                            <div class="application-job-title">
+                                                {{ application.drive.job_title }}
+                                            </div>
+
+                                            <div class="application-company">
+                                                <i class="bi bi-building me-1"></i>
+                                                {{ application.drive.company.company_name }}
+                                            </div>
+
+                                            <div class="application-date">
+                                                <i class="bi bi-calendar3 me-1"></i>
+                                                Applied on:
+                                                {% if application.applied_on %}
+                                                    {{ application.applied_on.strftime('%d %b %Y') }}
+                                                {% else %}
+                                                    Date unavailable
+                                                {% endif %}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="application-actions">
+
+                                        <span class="application-status
+                                            {% if application.status == 'Applied' %}applied
+                                            {% elif application.status == 'Shortlisted' %}shortlisted
+                                            {% elif application.status == 'Rejected' %}rejected
+                                            {% elif application.status == 'Placed' %}placed
+                                            {% endif %}">
+
+                                            {% if application.status == 'Applied' %}
+                                                <i class="bi bi-clock me-1"></i>
+                                            {% elif application.status == 'Shortlisted' %}
+                                                <i class="bi bi-star me-1"></i>
+                                            {% elif application.status == 'Rejected' %}
+                                                <i class="bi bi-x-circle me-1"></i>
+                                            {% elif application.status == 'Placed' %}
+                                                <i class="bi bi-trophy me-1"></i>
+                                            {% endif %}
+
+                                            {{ application.status }}
+
+                                        </span>
+
+                                        <a
+                                            href="/student/drive/details/{{ application.drive.drive_id }}?next={{ request.full_path | urlencode }}"
+                                            class="view-drive-button"
+                                        >
+                                            <i class="bi bi-eye"></i>
+                                            View Drive Details
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="applications-empty">
+                                <i class="bi bi-file-earmark-text"></i>
+                                <h3>No applications found</h3>
+                                <p>
+                                    {% if search or status != 'all' %}
+                                        Try changing your search or status filter.
+                                    {% else %}
+                                        You haven't applied to any placement drives yet.
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
     </div>
-
-    <!-- main content -->
-    <div class="col-md-9 col-lg-10 p-4">
-      <nav class="navbar navbar-expand-lg navbar-light bg-light mx-2 rounded-pill shadow-sm">
-            <div class="container">
-              <span class="navbar-brand fw-bold text-white fs-4"><i class="bi bi-file-earmark-person-fill me-2"></i>Application Status</span>
-            </div>
-          </nav>
-          
-
-        <!--This is the search bar-->  
-        <div class="card-body my-2">
-          <form method="GET" action="/student/application"
-                class="d-flex flex-wrap gap-3 align-items-center">
-
-            <!-- input -->
-            <input
-              type="text"
-              name="search"
-              class="glass-input"
-              placeholder="Search by Job Title"
-              style="max-width: 300px;"
-            >
-
-
-            <!-- dropdown -->
-            <select name="status" class="glass-select" style="max-width: 200px;">
-              <option value="Applied" {%if status == "Applied" %}selected{%endif%}>Applied</option>
-              <option value="Shortlisted"{%if status == "shortlisted"%}selected{%endif%}>Shortlisted</option>
-              <option value="Rejected"{% if status == "rejected" %}selected{%endif%}>Rejected</option>
-              <option value="Placed"{% if status == "Placed" %}selected{%endif%}>Placed</option>
-            </select>
-
-            <!-- submit -->
-            <button type="submit" class="btn btn-success">
-              Search
-            </button>
-
-          </form>
-      </div>
-      <div class="row mt-4">
-          <!-- LEFT: Chart -->
-          <div class="col-md-5">
-
-            <div class="card p-3">
-
-              <h6 class="fw-bold text-center mb-3">
-                My Application Status
-              </h6>
-
-              <canvas id="studentChart" style="width:100%;"></canvas>
-
-            </div>
-
-          </div>
-
-
-<!-- Applications list -->
- <div class="col-md-7">
-
-    <div class="card">
-
-      <div class="card-header fw-bold">
-    Applications
-  </div>
-
-    <div class="list-group list-group-flush"
-           style="max-height: 600px; overflow-y: auto;">
-
-    {% if applications %}
-      {% for application in applications %}
-
-      <div class="list-group-item d-flex justify-content-between align-items-center">
-
-        <!-- -->
-        <div>
-            <div class="fw-bold">
-              {{application.student.name}} 
-            </div>
-            <small class="text-muted">
-                {{application.drive.job_title}} |
-                {{application.drive.company.company_name}}
-            </small>
-        </div>
-
-        <!-- status-->
-        <div>
-          {% if application.status == "Applied" %}
-            <span class="badge bg-warning text-dark">Applied</span>
-          {% elif application.status == "Shortlisted" %}
-            <span class="badge bg-primary">Shortlisted</span>
-          {% elif application.status == "Rejected" %}
-            <span class="badge bg-danger">Rejected</span>
-          {% elif application.status == "Placed" %}
-            <span class="badge bg-success">Placed</span>
-          {% endif %}
-        </div>
-
-      </div>
-
-      {% endfor %}
-    {% else %}
-      <div class="list-group-item text-center text-muted">
-        No applications found
-      </div>
-    {% endif %}
-
-  </div>
 </div>
-</div>
+
+<!-- Interactive Charts -->
 <script>
-fetch("/api/student/chart")
-  .then(res => res.json())
-  .then(data => {
+    const chartColors = [
+        '#8279ed',
+        '#e9a23b',
+        '#df6565',
+        '#45a879'
+    ];
 
-    new Chart(document.getElementById("studentChart"), {
-      type: "pie",
-      data: {
-        labels: data.labels,
-        datasets: [{
-          data: data.values,
-          backgroundColor: [
-            '#4e79a7',  // Applied
-            '#f28e2b',  // Shortlisted
-            '#e15759',  // Rejected
-            '#59a14f'   // Placed
-          ]
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: {
-            position: 'bottom'
-          }
-        }
-      }
-    });
+    fetch("/api/student/chart")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to load application statistics.");
+            }
 
-  });
+            return response.json();
+        })
+        .then(data => {
+
+            const labels = data.labels;
+            const values = data.values;
+
+            const total = values.reduce(
+                (sum, value) => sum + Number(value),
+                0
+            );
+
+            const doughnutWrapper =
+                document.getElementById("doughnutWrapper");
+
+            const doughnutEmpty =
+                document.getElementById("doughnutEmpty");
+
+            if (total === 0) {
+                doughnutWrapper.style.display = "none";
+                doughnutEmpty.style.display = "flex";
+
+                document.getElementById("barWrapper").style.display = "none";
+                document.getElementById("barEmpty").style.display = "flex";
+
+                return;
+            }
+
+            // Doughnut Chart
+            new Chart(document.getElementById("studentChart"), {
+                type: "doughnut",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        data: values,
+                        backgroundColor: chartColors,
+                        borderColor: "#ffffff",
+                        borderWidth: 4,
+                        hoverOffset: 10
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "72%",
+
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: "circle",
+                                padding: 18,
+
+                                font: {
+                                    family: "Inter",
+                                    size: 11
+                                }
+                            }
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+
+                                    const percentage = total > 0
+                                        ? ((context.raw / total) * 100).toFixed(1)
+                                        : 0;
+
+                                    return ` ${context.label}: ${context.raw} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Bar Chart
+            new Chart(document.getElementById("applicationBarChart"), {
+                type: "bar",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        label: "Applications",
+                        data: values,
+                        backgroundColor: chartColors,
+                        borderRadius: 7,
+                        maxBarThickness: 48
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            enabled: true
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0,
+                                stepSize: 1
+                            },
+
+                            grid: {
+                                color: "#f0f1f6"
+                            }
+                        },
+
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+        })
+        .catch(error => {
+
+            console.error(error);
+
+            document.getElementById("doughnutWrapper").style.display = "none";
+            document.getElementById("doughnutEmpty").style.display = "flex";
+
+            document.getElementById("barWrapper").style.display = "none";
+            document.getElementById("barEmpty").style.display = "flex";
+
+        });
 </script>
+
 </body>
 </html>
+

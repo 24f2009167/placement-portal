@@ -1,94 +1,476 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Company Details</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <title>Company Details | Student Portal</title>
 
-  <style>
-    body {
-      min-height: 100vh;
-      margin: 0;
-      background: linear-gradient(135deg, rgb(66, 82, 96), rgb(67, 87, 105));
-    }
+    <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
-    .card {
-      background: #ffffff;
-      border-radius: 20px;
-      border: none;
-      box-shadow: 10px 10px 20px rgba(0,0,0,0.2), -5px -5px 15px rgba(255,255,255,0.1);
-    }
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-    .big-icon {
-      color: rgba(255, 255, 255, 0.637);
-    }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
 
-    @media (min-width: 768px) {
-      .big-icon {
-        font-size: 250px;
-      }
-    }
-  </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        .company-details-page {
+            width: 100%;
+            padding: 28px;
+        }
+
+        .details-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .details-heading h1 {
+            color: #202b42;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .details-heading p {
+            color: #7d879b;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid #e8eaf2;
+            border-radius: 9px;
+            background: #fff;
+            color: #59647a;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: #f0efff;
+            color: #7167df;
+            border-color: #dedbff;
+        }
+
+        .company-profile-banner {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            padding: 30px;
+            margin-bottom: 22px;
+            border-radius: 17px;
+            background: linear-gradient(120deg, #252f4e, #414071);
+        }
+
+        .company-profile-icon {
+            width: 76px;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 17px;
+            background: rgba(255,255,255,0.13);
+            color: #fff;
+            font-size: 34px;
+        }
+
+        .company-profile-info {
+            min-width: 0;
+        }
+
+        .company-profile-info h2 {
+            color: #fff;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .company-profile-info p {
+            color: rgba(255,255,255,0.75);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .company-details-card {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 16px;
+            padding: 23px;
+        }
+
+        .company-details-card h3 {
+            color: #202b42;
+            font-size: 16px;
+            font-weight: 750;
+            margin-bottom: 20px;
+        }
+
+        .company-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .company-detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            min-width: 0;
+            padding: 17px;
+            border: 1px solid #edf0f5;
+            border-radius: 12px;
+            background: #fafaff;
+        }
+
+        .company-detail-icon {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 17px;
+        }
+
+        .company-detail-content {
+            min-width: 0;
+        }
+
+        .company-detail-label {
+            color: #8992a5;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .company-detail-value {
+            color: #303b52;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .company-detail-value a {
+            color: #7167df;
+            text-decoration: none;
+        }
+
+        .company-detail-value a:hover {
+            text-decoration: underline;
+        }
+
+        .company-details-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #f7f7fc;
+            color: #7d879b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .company-details-note i {
+            color: #8279ed;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 700px) {
+            .company-details-page {
+                padding: 18px;
+            }
+
+            .details-topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .details-heading h1 {
+                font-size: 22px;
+            }
+
+            .company-profile-banner {
+                padding: 22px;
+                gap: 15px;
+            }
+
+            .company-profile-icon {
+                width: 58px;
+                height: 58px;
+                font-size: 25px;
+            }
+
+            .company-profile-info h2 {
+                font-size: 18px;
+            }
+
+            .company-details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .company-details-card {
+                padding: 17px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container py-5">
+<div class="student-app">
+    <div class="student-layout">
 
-  <div class="d-flex justify-content-between align-items-center ">
-    <h3 class="fw-bold text-white mx-5"><i class="bi bi-buildings me-2"></i>Company Details</h3>
+        <!-- Sidebar -->
+        <aside class="student-sidebar">
 
-    {% if next_url %}
-      <a href="{{ next_url }}" class="btn btn-outline-light me-5">Back</a>
-    {% else %}
-      <a href="/student/dashboard" class="btn btn-outline-light">Back</a>
-    {% endif %}
-  </div>
+            <div class="student-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>Student Panel</span>
+            </div>
 
-  <div class="d-flex row align-items-center gap-4">
+            <div class="student-sidebar-label">MENU</div>
 
-    <div class="col-4 text-center mb-4 mb-md-0">
-      <i class="bi bi-buildings-fill big-icon"></i>
+            <nav class="student-sidebar-nav">
+
+                <a href="/student/dashboard" class="student-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/student/companies" class="student-nav-link active">
+                    <i class="bi bi-buildings"></i>
+                    <span>Companies</span>
+                </a>
+
+                <a href="/student/drives" class="student-nav-link">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/student/application" class="student-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Application Status</span>
+                </a>
+
+            </nav>
+
+            <div class="student-sidebar-bottom">
+                <a href="/logout" class="student-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="student-main">
+
+            <div class="company-details-page">
+
+                <div class="details-topbar">
+
+                    <div class="details-heading">
+                        <h1>Company Details</h1>
+                        <p>Explore company information and contact details.</p>
+                    </div>
+
+                    {% if next_url %}
+                        <a href="{{ next_url }}" class="back-button">
+                            <i class="bi bi-arrow-left"></i>
+                            Back
+                        </a>
+                    {% else %}
+                        <a href="/student/companies" class="back-button">
+                            <i class="bi bi-arrow-left"></i>
+                            Back to Companies
+                        </a>
+                    {% endif %}
+
+                </div>
+
+                <!-- Company Header -->
+                <div class="company-profile-banner">
+
+                    <div class="company-profile-icon">
+                        <i class="bi bi-buildings-fill"></i>
+                    </div>
+
+                    <div class="company-profile-info">
+                        <h2>{{ company.company_name }}</h2>
+                        <p>
+                            <i class="bi bi-building me-1"></i>
+                            Registered Company
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Company Information -->
+                <section class="company-details-card">
+
+                    <h3>
+                        <i class="bi bi-info-circle me-2"></i>
+                        Company Information
+                    </h3>
+
+                    <div class="company-details-grid">
+
+                        <!-- Company Name -->
+                        <div class="company-detail-item">
+
+                            <div class="company-detail-icon">
+                                <i class="bi bi-buildings"></i>
+                            </div>
+
+                            <div class="company-detail-content">
+                                <div class="company-detail-label">
+                                    Company Name
+                                </div>
+
+                                <div class="company-detail-value">
+                                    {{ company.company_name }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Email -->
+                        <div class="company-detail-item">
+
+                            <div class="company-detail-icon">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+
+                            <div class="company-detail-content">
+                                <div class="company-detail-label">
+                                    Email Address
+                                </div>
+
+                                <div class="company-detail-value">
+                                    {% if company.email %}
+                                        <a href="mailto:{{ company.email }}">
+                                            {{ company.email }}
+                                        </a>
+                                    {% else %}
+                                        Not provided
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- HR Name -->
+                        <div class="company-detail-item">
+
+                            <div class="company-detail-icon">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+
+                            <div class="company-detail-content">
+                                <div class="company-detail-label">
+                                    HR Contact
+                                </div>
+
+                                <div class="company-detail-value">
+                                    {{ company.hr_name or "Not provided" }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Website -->
+                        <div class="company-detail-item">
+
+                            <div class="company-detail-icon">
+                                <i class="bi bi-globe2"></i>
+                            </div>
+
+                            <div class="company-detail-content">
+                                <div class="company-detail-label">
+                                    Official Website
+                                </div>
+
+                                <div class="company-detail-value">
+
+                                    {% if company.website %}
+
+                                        {% if company.website.startswith('http://') or company.website.startswith('https://') %}
+
+                                            <a href="{{ company.website }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                Visit Website
+                                                <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                            </a>
+
+                                        {% else %}
+
+                                            <a href="https://{{ company.website }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                {{ company.website }}
+                                                <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                            </a>
+
+                                        {% endif %}
+
+                                    {% else %}
+                                        Not provided
+                                    {% endif %}
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="company-details-note">
+                        <i class="bi bi-info-circle"></i>
+                        <span>
+                            Use the company's official contact information
+                            for any professional enquiries.
+                        </span>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
     </div>
-
-    <div class="col-md-7">
-
-      <div class="card p-4">
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold"><i class="bi bi-buildings me-1"></i>Company Name</div>
-          <div class="col-12 col-md-8">{{ company.company_name }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold"><i class="bi bi-envelope-at me-1"></i>Email</div>
-          <div class="col-12 col-md-8">{{ company.email }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold"><i class="bi bi-person-circle me-1"></i>HR Name</div>
-          <div class="col-12 col-md-8">{{ company.hr_name }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold"><i class="bi bi-globe2 me-1"></i>Website</div>
-          <div class="col-12 col-md-8">
-            <a href="{{ company.website }}" target="_blank">{{ company.website }}</a>
-          </div>
-        </div>
-
-        <hr>
-
-      </div>
-
-    </div>
-
-  </div>
-
 </div>
 
 </body>

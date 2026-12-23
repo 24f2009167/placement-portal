@@ -1,99 +1,573 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Drive Details</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <title>Job Drive Details | Student Portal</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
     <style>
-    body{
-      background: linear-gradient(135deg, rgb(35, 50, 62), rgb(76, 89, 103));
-      min-height: 95vh;
-    }
-    .card {
-    background: #ffffff;
-    border-radius: 20px;
-    border: none;
+        * {
+            box-sizing: border-box;
+        }
 
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-    .big-icon {
-      color: rgba(255, 255, 255, 0.637);
-    }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
 
-    @media (min-width: 768px) {
-      .big-icon {
-        font-size: 250px;
-      }
-    }
-  </style>
- <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> 
+        .drive-details-page {
+            width: 100%;
+            padding: 28px;
+        }
+
+        .details-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .details-heading h1 {
+            color: #202b42;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .details-heading p {
+            color: #7d879b;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid #e8eaf2;
+            border-radius: 9px;
+            background: #fff;
+            color: #59647a;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: #f0efff;
+            color: #7167df;
+            border-color: #dedbff;
+        }
+
+        /* Job Header */
+
+        .drive-profile-banner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            padding: 30px;
+            margin-bottom: 22px;
+            border-radius: 17px;
+            background: linear-gradient(120deg, #252f4e, #414071);
+            overflow: hidden;
+        }
+
+        .drive-profile-icon {
+            width: 76px;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 17px;
+            background: rgba(255,255,255,0.13);
+            color: #fff;
+            font-size: 34px;
+        }
+
+        .drive-profile-info {
+            min-width: 0;
+        }
+
+        .drive-profile-info h2 {
+            color: #fff;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .drive-profile-info p {
+            color: rgba(255,255,255,0.75);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .drive-approved-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 13px;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: rgba(232,248,239,0.16);
+            color: #c6f1d7;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Main Layout */
+
+        .drive-details-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .drive-information-card,
+        .drive-summary-card {
+            background: #fff;
+            border: 1px solid #e8eaf2;
+            border-radius: 16px;
+            padding: 23px;
+        }
+
+        .drive-information-card {
+            min-width: 0;
+        }
+
+        .drive-card-heading {
+            color: #202b42;
+            font-size: 16px;
+            font-weight: 750;
+            margin-bottom: 20px;
+        }
+
+        .drive-description-section {
+            margin-bottom: 25px;
+        }
+
+        .drive-section-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #303b52;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 11px;
+        }
+
+        .drive-section-title i {
+            color: #8279ed;
+            font-size: 16px;
+        }
+
+        .drive-description-text {
+            color: #69748a;
+            font-size: 13px;
+            line-height: 1.9;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .drive-section-divider {
+            height: 1px;
+            background: #edf0f5;
+            margin: 22px 0;
+        }
+
+        .drive-eligibility-box {
+            padding: 16px;
+            border-radius: 11px;
+            background: #f7f7fc;
+            color: #59647a;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        /* Summary */
+
+        .drive-summary-card h3 {
+            color: #202b42;
+            font-size: 15px;
+            font-weight: 750;
+            margin-bottom: 20px;
+        }
+
+        .drive-summary-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .drive-summary-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .drive-summary-icon {
+            width: 37px;
+            height: 37px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 16px;
+        }
+
+        .drive-summary-content {
+            min-width: 0;
+        }
+
+        .drive-summary-label {
+            color: #8992a5;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 5px;
+        }
+
+        .drive-summary-value {
+            color: #303b52;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .drive-details-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-top: 18px;
+            padding: 13px;
+            border-radius: 10px;
+            background: #f7f7fc;
+            color: #7d879b;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .drive-details-note i {
+            color: #8279ed;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 1000px) {
+            .drive-details-layout {
+                grid-template-columns: minmax(0, 1fr) 260px;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .drive-details-page {
+                padding: 18px;
+            }
+
+            .details-topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .details-heading h1 {
+                font-size: 22px;
+            }
+
+            .drive-details-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .drive-profile-banner {
+                padding: 22px;
+                gap: 15px;
+            }
+
+            .drive-profile-icon {
+                width: 58px;
+                height: 58px;
+                font-size: 25px;
+            }
+
+            .drive-profile-info h2 {
+                font-size: 18px;
+            }
+
+            .drive-information-card,
+            .drive-summary-card {
+                padding: 17px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container mt-5">
+<div class="student-app">
+    <div class="student-layout">
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="fw-bold text-white mx-5"><i class="bi bi-briefcase me-2"></i>Drive Details </h3>
-    {%if next_url%}
-       <a href="{{next_url}}" class="btn btn-outline-light">
-        Back
-       </a>
-    {%else%}
-       <a href = "/company/dashboard" class="btn btn-outline-light">
-        Back
-       </a>   
-    {%endif%}   
-  </div>
+        <!-- Sidebar -->
+        <aside class="student-sidebar">
 
-  <div class="d-flex row align-items-center gap-4">
+            <div class="student-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>Student Panel</span>
+            </div>
 
-    <div class="col-4 text-center mb-4 mb-md-0">
-      <i class="bi bi-briefcase-fill big-icon"></i>
+            <div class="student-sidebar-label">MENU</div>
+
+            <nav class="student-sidebar-nav">
+
+                <a href="/student/dashboard" class="student-nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/student/companies" class="student-nav-link">
+                    <i class="bi bi-buildings"></i>
+                    <span>Companies</span>
+                </a>
+
+                <a href="/student/drives" class="student-nav-link active">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
+
+                <a href="/student/application" class="student-nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Application Status</span>
+                </a>
+
+            </nav>
+
+            <div class="student-sidebar-bottom">
+                <a href="/logout" class="student-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="student-main">
+
+            <div class="drive-details-page">
+
+                <!-- Page Heading -->
+                <div class="details-topbar">
+
+                    <div class="details-heading">
+                        <h1>Job Drive Details</h1>
+                        <p>Review the job description and eligibility requirements.</p>
+                    </div>
+
+                    {% if next_url %}
+                        <a href="{{ next_url }}" class="back-button">
+                            <i class="bi bi-arrow-left"></i>
+                            Back
+                        </a>
+                    {% else %}
+                        <a href="/student/drives" class="back-button">
+                            <i class="bi bi-arrow-left"></i>
+                            Back to Placement Drives
+                        </a>
+                    {% endif %}
+
+                </div>
+
+                <!-- Job Header -->
+                <div class="drive-profile-banner">
+
+                    <div class="drive-profile-icon">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+
+                    <div class="drive-profile-info">
+
+                        <h2>{{ drive.job_title }}</h2>
+
+                        <p>
+                            <i class="bi bi-building me-1"></i>
+                            {{ drive.company.company_name }}
+                        </p>
+
+                        <span class="drive-approved-label">
+                            <i class="bi bi-check-circle-fill"></i>
+                            {{ drive.status|title }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Details Layout -->
+                <div class="drive-details-layout">
+
+                    <!-- Job Description and Eligibility -->
+                    <section class="drive-information-card">
+
+                        <h3 class="drive-card-heading">
+                            <i class="bi bi-file-earmark-text me-2"></i>
+                            Job Information
+                        </h3>
+
+                        <div class="drive-description-section">
+
+                            <div class="drive-section-title">
+                                <i class="bi bi-card-text"></i>
+                                Job Description
+                            </div>
+
+                            <div class="drive-description-text">
+                                {{ drive.job_description or "No job description provided." }}
+                            </div>
+
+                        </div>
+
+                        <div class="drive-section-divider"></div>
+
+                        <div class="drive-description-section" style="margin-bottom: 0;">
+
+                            <div class="drive-section-title">
+                                <i class="bi bi-list-check"></i>
+                                Eligibility Criteria
+                            </div>
+
+                            <div class="drive-eligibility-box">
+                                {{ drive.eligibility_criteria or "No eligibility criteria provided." }}
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- Drive Summary -->
+                    <aside>
+
+                        <section class="drive-summary-card">
+
+                            <h3>
+                                <i class="bi bi-info-circle me-2"></i>
+                                Drive Overview
+                            </h3>
+
+                            <div class="drive-summary-item">
+
+                                <div class="drive-summary-icon">
+                                    <i class="bi bi-building"></i>
+                                </div>
+
+                                <div class="drive-summary-content">
+                                    <div class="drive-summary-label">
+                                        Company
+                                    </div>
+
+                                    <div class="drive-summary-value">
+                                        {{ drive.company.company_name }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="drive-summary-item">
+
+                                <div class="drive-summary-icon">
+                                    <i class="bi bi-briefcase"></i>
+                                </div>
+
+                                <div class="drive-summary-content">
+                                    <div class="drive-summary-label">
+                                        Job Position
+                                    </div>
+
+                                    <div class="drive-summary-value">
+                                        {{ drive.job_title }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="drive-summary-item">
+
+                                <div class="drive-summary-icon">
+                                    <i class="bi bi-currency-rupee"></i>
+                                </div>
+
+                                <div class="drive-summary-content">
+                                    <div class="drive-summary-label">
+                                        Salary / Package
+                                    </div>
+
+                                    <div class="drive-summary-value">
+                                        {{ drive.salary }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="drive-summary-item">
+
+                                <div class="drive-summary-icon">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+
+                                <div class="drive-summary-content">
+                                    <div class="drive-summary-label">
+                                        Application Deadline
+                                    </div>
+
+                                    <div class="drive-summary-value">
+                                        {{ drive.application_deadline }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <div class="drive-details-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>
+                                Review the eligibility criteria and application deadline
+                                carefully before applying.
+                            </span>
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </div>
+
+        </main>
+
     </div>
-
-    <div class="col-md-7">
-
-      <div class="card p-4">
-        <div class="row mb-3">
-        <div class="col-md-4 fw-bold">Company Name</div>
-        <div class="col-md-8">{{ drive.company.company_name }}</div>
-      </div>
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-briefcase-fill me-1"></i>Job Title</div>
-        <div class="col-md-8">{{ drive.job_title }}</div>
-      </div>
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-file-earmark-fill me-1"></i>Job Description</div>
-        <div class="col-md-8">{{ drive.job_description }}</div>
-      </div>
-
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-list-check me-1"></i>Eligibility Criteris</div>
-        <div class="col-md-8">{{ drive.eligibility_criteria}}</div>
-      </div>
-
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-calendar-event me-1"></i>Deadline</div>
-        <div class="col-md-8">{{ drive.application_deadline}}</div>
-      </div>
-
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-wallet2 me-1"></i>Salary</div>
-        <div class="col-md-8">{{ drive.salary }}</div>
-      </div>
-    </div>
-  </div>
-
 </div>
 
 </body>
 </html>
+
 
 
 

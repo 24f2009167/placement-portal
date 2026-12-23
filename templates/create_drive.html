@@ -1,97 +1,472 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Create Placement Drive</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title>Create Placement Drive</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    body {
-      background: linear-gradient(540deg, rgb(35, 50, 62));
-    }
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='company.css') }}">
 
-    .card-custom {
-      border: none;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-    }
+    <style>
+        .create-drive-page {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
 
-    .form-control {
-      border-radius: 8px;
-      padding: 10px;
-    }
+        .create-drive-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
 
-    .form-label {
-      font-weight: 500;
-    }
+        .create-drive-eyebrow {
+            margin-bottom: 8px;
+            color: #7167df;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 1.3px;
+        }
 
-    .btn {
-      border-radius: 8px;
-    }
-  </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        .create-drive-heading h1 {
+            margin: 0;
+            color: #202b42;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .create-drive-heading p {
+            margin: 8px 0 0;
+            color: #7d879b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .create-back-button {
+            min-height: 39px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 14px;
+            border: 1px solid #e8eaf2;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #667187;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .create-back-button:hover {
+            background: #f5f6fc;
+            color: #35415a;
+        }
+
+        .create-drive-card {
+            overflow: hidden;
+            border: 1px solid #e8eaf2;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 3px 12px rgba(34, 44, 75, 0.025);
+        }
+
+        .create-drive-card-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 21px 25px;
+            border-bottom: 1px solid #f0f1f6;
+        }
+
+        .create-drive-header-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #f0efff;
+            color: #7167df;
+            font-size: 19px;
+        }
+
+        .create-drive-card-header h2 {
+            margin: 0;
+            color: #202b42;
+            font-size: 15px;
+            font-weight: 750;
+        }
+
+        .create-drive-card-header p {
+            margin: 5px 0 0;
+            color: #8992a5;
+            font-size: 10px;
+        }
+
+        .create-drive-form {
+            padding: 25px;
+        }
+
+        .create-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 21px 22px;
+        }
+
+        .create-form-group {
+            min-width: 0;
+        }
+
+        .create-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .create-form-label {
+            display: block;
+            margin-bottom: 9px;
+            color: #46516a;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .create-form-label .required {
+            color: #df6565;
+        }
+
+        .create-form-control {
+            width: 100%;
+            min-height: 43px;
+            padding: 10px 13px;
+            border: 1px solid #e5e8f0;
+            border-radius: 9px;
+            outline: none;
+            background: #fafaff;
+            color: #35415a;
+            font-family: inherit;
+            font-size: 11px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .create-form-control::placeholder {
+            color: #a0a8b8;
+        }
+
+        .create-form-control:focus {
+            border-color: #8279ed;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(130, 121, 237, 0.1);
+        }
+
+        textarea.create-form-control {
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        textarea.create-form-control.eligibility-field {
+            min-height: 95px;
+        }
+
+        .create-form-hint {
+            margin-top: 7px;
+            color: #9aa2b2;
+            font-size: 9px;
+            line-height: 1.5;
+        }
+
+        .create-drive-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 22px;
+            margin-top: 25px;
+            border-top: 1px solid #f0f1f6;
+        }
+
+        .create-cancel-button,
+        .create-submit-button {
+            min-height: 41px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 17px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .create-cancel-button {
+            border: 1px solid #e8eaf2;
+            background: #ffffff;
+            color: #7d879b;
+        }
+
+        .create-cancel-button:hover {
+            background: #f5f6fc;
+            color: #35415a;
+        }
+
+        .create-submit-button {
+            border: 1px solid #8279ed;
+            background: #8279ed;
+            color: #ffffff;
+        }
+
+        .create-submit-button:hover {
+            border-color: #7167df;
+            background: #7167df;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .create-drive-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 15px;
+            margin-top: 18px;
+            border: 1px solid #e8e5ff;
+            border-radius: 10px;
+            background: #f8f7ff;
+            color: #7167a9;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .create-drive-note i {
+            margin-top: 1px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .create-drive-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .create-drive-heading h1 {
+                font-size: 22px;
+            }
+
+            .create-form-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .create-form-group.full-width {
+                grid-column: auto;
+            }
+
+            .create-drive-form {
+                padding: 19px;
+            }
+
+            .create-drive-card-header {
+                padding: 18px 19px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .create-drive-footer {
+                align-items: stretch;
+                flex-direction: column-reverse;
+            }
+
+            .create-cancel-button,
+            .create-submit-button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
+<div class="company-app">
+    <div class="company-layout">
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-dark bg-dark px-4">
-  <span class="navbar-brand fw-bold">Create Placement Drive</span>
-  {% if next_url %}
-    <a href="{{ next_url }}" class="btn btn-light">Back</a>
-  {% else %}
-    <a href="/company/dashboard" class="btn btn-light">Back</a>
-  {% endif %}
-</nav>
+        <!-- SIDEBAR -->
+        <aside class="company-sidebar">
+            <div class="company-brand">
+                <span class="company-brand-icon">
+                    <i class="bi bi-buildings-fill"></i>
+                </span>
+                <span>Company Panel</span>
+            </div>
 
-<!-- MAIN CONTENT -->
-<div class="container mt-4">
-  <div class="card card-custom">
-    <div class="card-body">
+            <div class="company-sidebar-label">WORKSPACE</div>
 
-      <!-- FORM -->
-      <form action="/company/create_drive" method="post">
+            <nav class="company-sidebar-nav">
+                <a href="/company/dashboard" class="company-nav-link">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Dashboard</span>
+                </a>
 
-        <div class="mb-3">
-          <label class="form-label fw-bold">Job Title</label>
-          <input type="text" name="job_title" class="form-control" required>
-        </div>
+                <a href="/drive/company" class="company-nav-link active">
+                    <i class="bi bi-briefcase"></i>
+                    <span>Placement Drives</span>
+                </a>
 
-        <div class="mb-3">
-          <label class="form-label fw-bold">Job Description</label>
-          <textarea name="job_description" class="form-control" rows="3" required></textarea>
-        </div>
+                <a href="/application/company" class="company-nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Applications</span>
+                </a>
 
-        <div class="mb-3">
-          <label class="form-label fw-bold">Eligibility Criteria</label>
-          <textarea name="eligibility_criteria" class="form-control"></textarea>
-        </div>
+                <a href="/all/students/company" class="company-nav-link">
+                    <i class="bi bi-mortarboard"></i>
+                    <span>Students</span>
+                </a>
+            </nav>
 
-        <div class="mb-3">
-          <label class="form-label fw-bold">Application Deadline</label>
-          <input type="date" name="application_deadline" class="form-control" required>
-        </div>
+            <div class="company-sidebar-bottom">
+                <a href="/logout" class="company-nav-link">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
 
-        <div class="mb-3">
-          <label class="form-label fw-bold">Salary</label>
-          <input type="text" name="salary" class="form-control" required>
-        </div>
+        <!-- MAIN CONTENT -->
+        <main class="company-main">
+            <div class="create-drive-page">
 
-        <div class="d-flex justify-content-end gap-2 mt-4">
-          <a href="{{ next_url if next_url else '/company/dashboard' }}" class="btn btn-light border">
-            Cancel
-          </a>
-          <button type="submit" class="btn btn-primary">
-            Create Drive
-          </button>
-        </div>
+                <!-- PAGE HEADING -->
+                <div class="create-drive-heading">
+                    <div>
+                        <div class="create-drive-eyebrow">PLACEMENT MANAGEMENT</div>
+                        <h1>Create Placement Drive</h1>
+                        <p>Share a new opportunity with eligible students.</p>
+                    </div>
 
-      </form>
+                    <a href="{{ next_url if next_url else '/drive/company' }}"
+                       class="create-back-button">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Drives
+                    </a>
+                </div>
+
+                <!-- FORM CARD -->
+                <section class="create-drive-card">
+
+                    <div class="create-drive-card-header">
+                        <div class="create-drive-header-icon">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </div>
+                        <div>
+                            <h2>Drive Information</h2>
+                            <p>Enter the details of the placement opportunity.</p>
+                        </div>
+                    </div>
+
+                    <form class="create-drive-form"
+                          action="/company/create_drive{{ '?next=' ~ (next_url | urlencode) if next_url else '' }}"
+                          method="post">
+
+                        <div class="create-form-grid">
+
+                            <div class="create-form-group full-width">
+                                <label class="create-form-label" for="job_title">
+                                    Job Title <span class="required">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    id="job_title"
+                                    name="job_title"
+                                    class="create-form-control"
+                                    placeholder="e.g. Software Development Engineer"
+                                    required>
+                            </div>
+
+                            <div class="create-form-group full-width">
+                                <label class="create-form-label" for="job_description">
+                                    Job Description <span class="required">*</span>
+                                </label>
+                                <textarea
+                                    id="job_description"
+                                    name="job_description"
+                                    class="create-form-control"
+                                    placeholder="Describe the role, responsibilities and expectations..."
+                                    required></textarea>
+                            </div>
+
+                            <div class="create-form-group full-width">
+                                <label class="create-form-label" for="eligibility_criteria">
+                                    Eligibility Criteria <span class="required">*</span>
+                                </label>
+                                <textarea
+                                    id="eligibility_criteria"
+                                    name="eligibility_criteria"
+                                    class="create-form-control eligibility-field"
+                                    placeholder="Mention eligible branches, CGPA requirements, year of study, skills, etc."
+                                    required></textarea>
+                            </div>
+
+                            <div class="create-form-group">
+                                <label class="create-form-label" for="application_deadline">
+                                    Application Deadline <span class="required">*</span>
+                                </label>
+                                <input
+                                    type="date"
+                                    id="application_deadline"
+                                    name="application_deadline"
+                                    class="create-form-control"
+                                    required>
+                            </div>
+
+                            <div class="create-form-group">
+                                <label class="create-form-label" for="salary">
+                                    Salary / Compensation <span class="required">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    id="salary"
+                                    name="salary"
+                                    class="create-form-control"
+                                    placeholder="e.g. 12 LPA or ₹50,000 per month"
+                                    required>
+                            </div>
+
+                        </div>
+
+                        <div class="create-drive-note">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <span>
+                                Once submitted, your placement drive will be sent for
+                                administrator approval before it becomes available to students.
+                            </span>
+                        </div>
+
+                        <div class="create-drive-footer">
+                            <a href="{{ next_url if next_url else '/drive/company' }}"
+                               class="create-cancel-button">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="create-submit-button">
+                                <i class="bi bi-plus-lg"></i>
+                                Create Drive
+                            </button>
+                        </div>
+
+                    </form>
+                </section>
+
+            </div>
+        </main>
 
     </div>
-  </div>
 </div>
-
 </body>
 </html>

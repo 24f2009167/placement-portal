@@ -1,97 +1,339 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Drive Details</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drive Details | Admin Panel</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
     <style>
-    body{
-      background: linear-gradient(135deg, rgb(91, 104, 117), rgb(78, 119, 157));
-      min-height: 95vh;
-    }
-    .card {
-    background: #ffffff;
-    border-radius: 20px;
-    border: none;
+        :root {
+            --sidebar: #183c43;
+            --accent: #168a7b;
+            --soft: #e5f4f1;
+            --background: #f4f7f8;
+            --text: #24383d;
+            --muted: #78898d;
+            --border: #e6edef;
+        }
 
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-    .big-icon {
-      color: rgba(255, 255, 255, 0.637);
-    }
+        * { box-sizing: border-box; }
 
-    @media (min-width: 768px) {
-      .big-icon {
-        font-size: 250px;
-      }
-    }
-  </style>
- <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> 
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
+
+        .admin-layout { display: flex; min-height: 100vh; }
+
+        .admin-sidebar {
+            width: 255px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+            padding: 28px 16px;
+            background: var(--sidebar);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 0 10px;
+            margin-bottom: 48px;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .admin-brand-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .sidebar-label {
+            padding-left: 12px;
+            margin-bottom: 12px;
+            color: #8caaa9;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+        }
+
+        .admin-nav { display: flex; flex-direction: column; gap: 5px; }
+
+        .admin-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 12px;
+            border-left: 3px solid transparent;
+            border-radius: 8px;
+            color: #c0d3d3;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .admin-nav-link i { width: 17px; font-size: 17px; }
+
+        .admin-nav-link:hover {
+            background: rgba(255,255,255,.07);
+            color: white;
+        }
+
+        .admin-nav-link.active {
+            background: rgba(67,185,165,.18);
+            border-left-color: #56c9b4;
+            color: white;
+            font-weight: 600;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,.1);
+        }
+
+        .admin-main { flex: 1; min-width: 0; padding: 35px 42px; }
+        .admin-page { max-width: 1450px; margin: auto; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            margin-bottom: 7px;
+        }
+
+        .page-header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+        .page-header p { color: var(--muted); font-size: 12px; margin: 0; }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 1px solid #cce6e1;
+            border-radius: 8px;
+            background: var(--soft);
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .back-button:hover { background: var(--accent); color: white; }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: minmax(230px, .65fr) minmax(0, 1.5fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(36,56,61,.035);
+        }
+
+        .profile-card { padding: 32px 22px; text-align: center; }
+
+        .profile-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 17px;
+            border-radius: 20px;
+            background: var(--soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+        }
+
+        .profile-card h2 { font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+        .profile-card p { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+
+        .panel-header { padding: 20px 24px; border-bottom: 1px solid var(--border); }
+        .panel-header h2 { font-size: 16px; font-weight: 650; margin: 0; }
+        .panel-header p { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
+
+        .info-list { padding: 8px 24px; }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: minmax(120px, .45fr) minmax(0, 1fr);
+            gap: 20px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: var(--muted); }
+        .info-label i { color: var(--accent); margin-right: 8px; }
+        .info-value { font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
+
+        @media (max-width: 850px) {
+            .admin-sidebar { width: 75px; padding: 25px 10px; }
+            .admin-brand { padding: 0; justify-content: center; }
+            .admin-brand span, .sidebar-label, .admin-nav-link span { display: none; }
+            .admin-nav-link { justify-content: center; padding: 14px 5px; }
+            .admin-main { padding: 25px; }
+            .details-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 550px) {
+            .admin-main { padding: 22px 15px; }
+            .info-row { grid-template-columns: 1fr; gap: 6px; }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container mt-5">
+<div class="admin-layout">
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="fw-bold text-white mx-5"><i class="bi bi-briefcase me-2"></i>Drive Details </h3>
-    {%if next_url%}
-       <a href="{{next_url}}" class="btn btn-outline-light">
-        Back
-       </a>
-    {%else%}
-       <a href = "/admin/dashboard" class="btn btn-outline-light">
-        Back
-       </a>   
-    {%endif%}   
-  </div>
-
-  <div class="d-flex row align-items-center gap-4">
-
-    <div class="col-4 text-center mb-4 mb-md-0">
-      <i class="bi bi-briefcase-fill big-icon"></i>
-    </div>
-
-    <div class="col-md-7">
-
-      <div class="card p-4">
-
-    <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold"><i class="bi bi-buildings me-1"></i>Company Name</div>
-          <div class="col-12 col-md-8">{{ drive.company.company_name }}</div>
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <div class="admin-brand-icon"><i class="bi bi-shield-lock-fill"></i></div>
+            <span>Admin Panel</span>
         </div>
 
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-briefcase-fill me-1"></i>Job Title</div>
-        <div class="col-md-8">{{ drive.job_title }}</div>
-      </div>
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-file-earmark-fill me-1"></i>Job Description</div>
-        <div class="col-md-8">{{ drive.job_description }}</div>
-      </div>
+        <div class="sidebar-label">MENU</div>
 
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-list-check me-1"></i>Eligibility Criteris</div>
-        <div class="col-md-8">{{ drive.eligibility_criteria}}</div>
-      </div>
+        <nav class="admin-nav">
+            <a href="/admin/dashboard" class="admin-nav-link">
+                <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+            </a>
+            <a href="/all/companies" class="admin-nav-link">
+                <i class="bi bi-buildings"></i><span>Companies</span>
+            </a>
+            <a href="/all/drives" class="admin-nav-link active">
+                <i class="bi bi-briefcase"></i><span>Placement Drives</span>
+            </a>
+            <a href="/all/applications" class="admin-nav-link">
+                <i class="bi bi-file-earmark-text"></i><span>Applications</span>
+            </a>
+            <a href="/all/students" class="admin-nav-link">
+                <i class="bi bi-mortarboard"></i><span>Students</span>
+            </a>
+        </nav>
 
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-calendar-event me-1"></i>Deadline</div>
-        <div class="col-md-8">{{ drive.application_deadline}}</div>
-      </div>
+        <div class="sidebar-bottom">
+            <a href="/logout" class="admin-nav-link">
+                <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
 
-      <div class="row mb-3">
-        <div class="col-md-4 fw-bold"><i class="bi bi-wallet2 me-1"></i>Salary</div>
-        <div class="col-md-8">{{ drive.salary }}</div>
-      </div>
-    </div>
-  </div>
+    <main class="admin-main">
+        <div class="admin-page">
 
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">DRIVE MANAGEMENT</div>
+                    <h1>Drive Details</h1>
+                    <p>Review placement opportunity and job requirements.</p>
+                </div>
+
+                <a href="{{ next_url if next_url else '/admin/dashboard' }}" class="back-button">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <div class="details-grid">
+
+                <div class="panel profile-card">
+                    <div class="profile-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+
+                    <h2>{{ drive.job_title }}</h2>
+                    <p>{{ drive.company.company_name }}</p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Placement Drive Information</h2>
+                        <p>Job description, eligibility and compensation</p>
+                    </div>
+
+                    <div class="info-list">
+
+                        <div class="info-row">
+                            <div class="info-label">
+                                <i class="bi bi-buildings"></i> Company Name
+                            </div>
+                            <div class="info-value">{{ drive.company.company_name }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label">
+                                <i class="bi bi-briefcase"></i> Job Title
+                            </div>
+                            <div class="info-value">{{ drive.job_title }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label">
+                                <i class="bi bi-file-earmark-text"></i> Job Description
+                            </div>
+                            <div class="info-value">{{ drive.job_description }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label">
+                                <i class="bi bi-list-check"></i> Eligibility Criteria
+                            </div>
+                            <div class="info-value">{{ drive.eligibility_criteria }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label">
+                                <i class="bi bi-calendar-event"></i> Deadline
+                            </div>
+                            <div class="info-value">{{ drive.application_deadline }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label">
+                                <i class="bi bi-wallet2"></i> Salary
+                            </div>
+                            <div class="info-value">{{ drive.salary }}</div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
 </div>
 
 </body>

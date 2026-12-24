@@ -1,171 +1,412 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Student Details</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Details | Admin Panel</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-  <style>
-    body {
-      min-height: 100vh;
-      margin: 0;
-      background: linear-gradient(135deg, rgb(66, 82, 96), rgb(67, 87, 105));
-    }
+    <style>
+        :root {
+            --sidebar: #183c43;
+            --accent: #168a7b;
+            --soft: #e5f4f1;
+            --background: #f4f7f8;
+            --text: #24383d;
+            --muted: #78898d;
+            --border: #e6edef;
+        }
 
-    .card {
-      background: #ffffff;
-      border-radius: 20px;
-      border: none;
-      box-shadow: 10px 10px 20px rgba(0,0,0,0.2), -5px -5px 15px rgba(255,255,255,0.1);
-    }
+        * { box-sizing: border-box; }
 
-    .big-icon {
-      color: rgba(255, 255, 255, 0.637);
-    }
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
 
-    @media (min-width: 768px) {
-      .big-icon {
-        font-size: 250px;
-      }
-    }
-  </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        .admin-layout { display: flex; min-height: 100vh; }
+
+        .admin-sidebar {
+            width: 255px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+            padding: 28px 16px;
+            background: var(--sidebar);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 0 10px;
+            margin-bottom: 48px;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .admin-brand-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .sidebar-label {
+            padding-left: 12px;
+            margin-bottom: 12px;
+            color: #8caaa9;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+        }
+
+        .admin-nav { display: flex; flex-direction: column; gap: 5px; }
+
+        .admin-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 12px;
+            border-left: 3px solid transparent;
+            border-radius: 8px;
+            color: #c0d3d3;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .admin-nav-link i { width: 17px; font-size: 17px; }
+
+        .admin-nav-link:hover {
+            background: rgba(255,255,255,.07);
+            color: white;
+        }
+
+        .admin-nav-link.active {
+            background: rgba(67,185,165,.18);
+            border-left-color: #56c9b4;
+            color: white;
+            font-weight: 600;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,.1);
+        }
+
+        .admin-main { flex: 1; min-width: 0; padding: 35px 42px; }
+        .admin-page { max-width: 1450px; margin: auto; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            margin-bottom: 7px;
+        }
+
+        .page-header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+        .page-header p { color: var(--muted); font-size: 12px; margin: 0; }
+
+        .back-button, .resume-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 1px solid #cce6e1;
+            border-radius: 8px;
+            background: var(--soft);
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .back-button:hover, .resume-button:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: minmax(230px, .65fr) minmax(0, 1.5fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(36,56,61,.035);
+        }
+
+        .profile-card { padding: 32px 22px; text-align: center; }
+
+        .profile-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 17px;
+            border-radius: 20px;
+            background: var(--soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+        }
+
+        .profile-card h2 { font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+        .profile-card p { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--soft);
+            color: var(--accent);
+        }
+
+        .status-danger { background: #fdebec; color: #cb4c58; }
+
+        .panel-header { padding: 20px 24px; border-bottom: 1px solid var(--border); }
+        .panel-header h2 { font-size: 16px; font-weight: 650; margin: 0; }
+        .panel-header p { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
+
+        .info-list { padding: 8px 24px; }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: minmax(120px, .45fr) minmax(0, 1fr);
+            gap: 20px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: var(--muted); }
+        .info-label i { color: var(--accent); margin-right: 8px; }
+        .info-value { font-weight: 600; overflow-wrap: anywhere; }
+
+        .panel-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding: 18px 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .action-button {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .danger-button { background: #cb4c58; }
+        .success-button { background: var(--accent); }
+
+        @media (max-width: 850px) {
+            .admin-sidebar { width: 75px; padding: 25px 10px; }
+            .admin-brand { padding: 0; justify-content: center; }
+            .admin-brand span, .sidebar-label, .admin-nav-link span { display: none; }
+            .admin-nav-link { justify-content: center; padding: 14px 5px; }
+            .admin-main { padding: 25px; }
+            .details-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 550px) {
+            .admin-main { padding: 22px 15px; }
+            .info-row { grid-template-columns: 1fr; gap: 6px; }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container py-5">
+<div class="admin-layout">
 
-  <!-- Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="fw-bold text-white mx-5">
-      <i class="bi bi-person me-2"></i>Student Details
-    </h3>
-
-    {% if next_url %}
-      <a href="{{ next_url }}" class="btn btn-outline-light">Back</a>
-    {% else %}
-      <a href="/admin/dashboard" class="btn btn-outline-light">Back</a>
-    {% endif %}
-  </div>
-  {% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    <div class="mx-5 mb-3">
-      {% for category, message in messages %}
-        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-      {% endfor %}
-    </div>
-  {% endif %}
-{% endwith %}
-
-  <div class="d-flex row align-items-center gap-4">
-
-    <!-- Left Big Icon -->
-    <div class="col-4 text-center mb-4 mb-md-0">
-      <i class="bi bi-person-circle big-icon"></i>
-    </div>
-
-    <!-- Right Card -->
-    <div class="col-md-7">
-
-      <div class="card p-4">
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold">
-            <i class="bi bi-person me-1"></i>Name
-          </div>
-          <div class="col-12 col-md-8">{{ student.name }}</div>
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <div class="admin-brand-icon"><i class="bi bi-shield-lock-fill"></i></div>
+            <span>Admin Panel</span>
         </div>
 
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold">
-            <i class="bi bi-envelope-at me-1"></i>Email
-          </div>
-          <div class="col-12 col-md-8">{{ student.email }}</div>
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="admin-nav">
+            <a href="/admin/dashboard" class="admin-nav-link">
+                <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+            </a>
+            <a href="/all/companies" class="admin-nav-link">
+                <i class="bi bi-buildings"></i><span>Companies</span>
+            </a>
+            <a href="/all/drives" class="admin-nav-link">
+                <i class="bi bi-briefcase"></i><span>Placement Drives</span>
+            </a>
+            <a href="/all/applications" class="admin-nav-link">
+                <i class="bi bi-file-earmark-text"></i><span>Applications</span>
+            </a>
+            <a href="/all/students" class="admin-nav-link active">
+                <i class="bi bi-mortarboard"></i><span>Students</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/logout" class="admin-nav-link">
+                <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+            </a>
         </div>
+    </aside>
 
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold">
-            <i class="bi bi-telephone me-1"></i>Phone
-          </div>
-          <div class="col-12 col-md-8">{{ student.phone }}</div>
+    <main class="admin-main">
+        <div class="admin-page">
+
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">STUDENT MANAGEMENT</div>
+                    <h1>Student Details</h1>
+                    <p>Review student profile and academic information.</p>
+                </div>
+
+                <a href="{{ next_url if next_url else '/admin/dashboard' }}" class="back-button">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="details-grid">
+
+                <div class="panel profile-card">
+                    <div class="profile-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <h2>{{ student.name }}</h2>
+                    <p>{{ student.email }}</p>
+
+                    {% if student.is_active %}
+                        <span class="status-badge">Active Student</span>
+                    {% else %}
+                        <span class="status-badge status-danger">Deactivated</span>
+                    {% endif %}
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Student Information</h2>
+                        <p>Personal and academic details</p>
+                    </div>
+
+                    <div class="info-list">
+
+                        <div class="info-row">
+                            <div class="info-label"><i class="bi bi-person"></i> Full Name</div>
+                            <div class="info-value">{{ student.name }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label"><i class="bi bi-envelope"></i> Email</div>
+                            <div class="info-value">{{ student.email }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label"><i class="bi bi-telephone"></i> Phone</div>
+                            <div class="info-value">{{ student.phone }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label"><i class="bi bi-award"></i> CGPA</div>
+                            <div class="info-value">{{ student.cgpa }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label"><i class="bi bi-diagram-3"></i> Branch</div>
+                            <div class="info-value">{{ student.branch }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label"><i class="bi bi-calendar-event"></i> Year</div>
+                            <div class="info-value">{{ student.year }}</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label"><i class="bi bi-file-earmark-pdf"></i> Resume</div>
+                            <div class="info-value">
+                                {% if student.resume %}
+                                    <a href="/resume/student/{{ student.student_id }}"
+                                       target="_blank" rel="noopener" class="resume-button">
+                                        <i class="bi bi-file-earmark-pdf"></i> View Resume
+                                    </a>
+                                {% else %}
+                                    No resume uploaded yet
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="panel-actions">
+                        {% if student.is_active %}
+                            <form method="POST"
+                                  action="/admin/student/{{ student.student_id }}/deactivate?next={{ request.full_path | urlencode }}">
+                                <button class="action-button danger-button">
+                                    <i class="bi bi-person-x me-1"></i> Deactivate
+                                </button>
+                            </form>
+                        {% else %}
+                            <form method="POST"
+                                  action="/admin/student/{{ student.student_id }}/activate?next={{ request.full_path | urlencode }}">
+                                <button class="action-button success-button">
+                                    <i class="bi bi-person-check me-1"></i> Reactivate
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
         </div>
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold">
-            <i class="bi bi-award me-1"></i>CGPA
-          </div>
-          <div class="col-12 col-md-8">{{ student.cgpa }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold">
-            <i class="bi bi-diagram-3 me-1"></i>Branch
-          </div>
-          <div class="col-12 col-md-8">{{ student.branch }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold">
-            <i class="bi bi-calendar-event me-1"></i>Year
-          </div>
-          <div class="col-12 col-md-8">{{ student.year }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-12 col-md-4 fw-bold">
-            <i class="bi bi-file-earmark-pdf me-1"></i>Resume
-          </div>
-          <div class="col-12 col-md-8">
-            {% if student.resume %}
-              <a href="/resume/student/{{ student.student_id }}" target="_blank"  class="btn btn-dark rounded-pill">
-                View Resume
-              </a>
-            {% else %}
-              <span class="text-white btn btn-dark rounded-pill">No resume uploaded yet</span>
-            {% endif %}
-          </div>
-
-          <hr class="mt-4">
-
-          <div class="d-flex justify-content-end mt-3">
-
-            {% if student.is_active %}
-            <form method="POST"
-              action="/admin/student/{{ student.student_id }}/deactivate?next={{ request.full_path }}">
-              
-              <button class="btn btn-danger px-3">
-                ⚠️ Deactivate
-              </button>
-            </form>
-
-            {% else %}
-            <form method="POST"
-              action="/admin/student/{{ student.student_id }}/activate?next={{ request.full_path }}">
-              
-              <button class="btn btn-success px-3">
-                Reactivate
-              </button>
-            </form>
-            {% endif %}
-
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
+    </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

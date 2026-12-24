@@ -1,256 +1,1152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Admin Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <title>Placement Drives | Admin Panel</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
     <style>
-     .sidebar a {
-         display: block;
-         padding: 12px 20px;
-         transition: transform 0.2s ease;
-    }
-    .sidebar a:hover {
-      transform: translateX(8px) scale(1.05);
-      background-color: rgb(118, 140, 158);
-    }
-    .sidebar{
-       background: linear-gradient(180deg, #00000088, #39536d);
-    }
-    .navbar{
-      background: linear-gradient(720deg, rgb(58, 85, 107));
-    }
-    body{
-      background: linear-gradient(538deg, rgba(64, 93, 122, 0.817));
-    }
-    .glass-select {
-      background: #ffffff;
-      color: rgb(0, 0, 0); 
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input {
-      background: #ffffff;
-      width: 100%;
-      padding: 10px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-    .glass-input:focus,
-    .glass-select:focus {
-      box-shadow:
-        0 0 10px rgba(96, 165, 250, 0.5),
-        0 0 20px rgba(96, 165, 250, 0.4);
-    }
-    .card {
-    background: #e5e7ebbd;
-    border-radius: 20px;
-    border: none;
 
-    box-shadow:
-      10px 10px 20px rgba(0,0,0,0.2),
-      -5px -5px 15px rgba(255,255,255,0.1);
-}
-.list-group-item {
-  border-radius: 12px;
-  background: rgb(255, 255, 255);
-  margin: 8px 12px;
-  padding: 5px 8px;
-  transition: 0.25s ease;
-}
+        :root {
+            --sidebar: #183c43;
+            --accent: #168a7b;
+            --accent-soft: #e5f4f1;
+            --background: #f4f7f8;
+            --text: #24383d;
+            --muted: #78898d;
+            --border: #e6edef;
+        }
 
-.list-group-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 18px rgba(0,0,0,0.1);
-  cursor: default;
-}
-    .nav-link{
-      display: block;
-      padding: 12px 15px;
-      color: white;
-      transition:0.3s;
-      border-radius: 15px;
-    } 
-    .nav-link {
-    transition: all 0.2s ease-in-out;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-.nav-link.active {
-    background-color: #607aa0;
-    color: white !important;
-    padding-left: 12px;
-} 
-  </style>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
+
+        /* SIDEBAR */
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 255px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+            padding: 28px 18px;
+            background: var(--sidebar);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-size: 19px;
+            font-weight: 650;
+            padding: 0 10px;
+            margin-bottom: 48px;
+            white-space: nowrap;
+        }
+
+        .admin-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .sidebar-label {
+            color: #8caaa9;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            padding-left: 12px;
+            margin-bottom: 12px;
+        }
+
+        .admin-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .admin-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid transparent;
+            color: #c0d3d3;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .admin-nav-link i {
+            font-size: 17px;
+        }
+
+        .admin-nav-link:hover {
+            background: rgba(255,255,255,0.07);
+            color: white;
+        }
+
+        .admin-nav-link.active {
+            background: rgba(67,185,165,0.18);
+            border-left-color: #56c9b4;
+            color: white;
+            font-weight: 600;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* MAIN */
+
+        .admin-main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 42px;
+        }
+
+        .admin-page {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-eyebrow {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            margin-bottom: 7px;
+        }
+
+        .page-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        /* FILTERS */
+
+        .filter-card {
+            padding: 17px 20px;
+            margin-bottom: 24px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) 220px auto;
+            gap: 12px;
+        }
+
+        .search-field {
+            position: relative;
+        }
+
+        .search-field i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        .filter-input,
+        .filter-select {
+            width: 100%;
+            height: 42px;
+            border: 1px solid #dce5e6;
+            border-radius: 8px;
+            background: #fafcfc;
+            color: var(--text);
+            font-size: 12px;
+            outline: none;
+        }
+
+        .filter-input {
+            padding: 0 12px 0 36px;
+        }
+
+        .filter-select {
+            padding: 0 12px;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            border-color: var(--accent);
+        }
+
+        .search-button {
+            height: 42px;
+            padding: 0 22px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .search-button:hover {
+            background: #117568;
+        }
+
+        /* ANALYTICS */
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 22px;
+            margin-bottom: 32px;
+        }
+
+        .analytics-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(36,56,61,0.035);
+        }
+
+        .analytics-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .analytics-header h2 {
+            font-size: 15px;
+            font-weight: 650;
+            margin-bottom: 5px;
+        }
+
+        .analytics-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .analytics-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 215px;
+        }
+
+        .chart-error {
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            padding: 25px;
+        }
+
+        /* DRIVES SECTION */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .drives-count {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .drives-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .drive-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 19px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.22s ease;
+            box-shadow: 0 3px 12px rgba(36,56,61,0.035);
+        }
+
+        .drive-card:hover {
+            transform: translateY(-4px);
+            border-color: #a5d9d0;
+            box-shadow: 0 10px 25px rgba(22,138,123,0.09);
+        }
+
+        .drive-card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .drive-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .drive-title {
+            font-size: 14px;
+            font-weight: 650;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .company-name {
+            color: var(--muted);
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .drive-information {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 14px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .information-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .information-item i {
+            color: var(--accent);
+            font-size: 15px;
+        }
+
+        .information-label {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .information-value {
+            font-size: 11px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .drive-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .drive-status {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .status-badge {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .status-approved {
+            background: #e5f5ed;
+            color: #27835b;
+        }
+
+        .status-rejected {
+            background: #fdebec;
+            color: #cb4c58;
+        }
+
+        .status-pending {
+            background: #fff4dc;
+            color: #b78123;
+        }
+
+        .status-closed {
+            background: #edf0f2;
+            color: #68777c;
+        }
+
+        .details-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent);
+            color: white;
+            border-radius: 7px;
+            padding: 8px 10px;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .details-button:hover {
+            background: #117568;
+            color: white;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 45px;
+            background: white;
+            border: 1px dashed #dce5e6;
+            border-radius: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1250px) {
+            .drives-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 850px) {
+            .admin-sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .admin-brand {
+                padding: 0;
+                justify-content: center;
+            }
+
+            .admin-brand span,
+            .sidebar-label,
+            .admin-nav-link span {
+                display: none;
+            }
+
+            .admin-nav-link {
+                justify-content: center;
+                padding: 13px 5px;
+            }
+
+            .admin-main {
+                padding: 28px 20px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .admin-main {
+                padding: 24px 15px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .drives-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 200px;
+            }
+        }
+
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container-fluid">
-  <div class="row min-vh-100">
+<div class="admin-layout">
 
-    <!-- side navbar -->
-    <div class="sidebar col-md-3 col-lg-2 text-white p-3">
-      <h5 class="text-center fw-bold mb-4">🖥️ Admin Panel</h5>
+    <!-- SIDEBAR -->
 
-      <ul class="nav flex-column gap-2">
-        <li class="nav-item">
-          <a href="/admin/dashboard" class="nav-link text-white">⚙️ Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/companies" class="nav-link text-white">🏛️ Companies</a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/drives" class="nav-link active text-white">💼 Drives</a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/applications" class="nav-link text-white">📄 Applications</a>
-        </li>
-        <li class="nav-item">
-          <a href="/all/students" class="nav-link text-white">🎓 Students</a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout" class="btn btn-danger bi bi-door-open mx-1">Logout</a>
-        </li>
-      </ul>
-    </div>
+    <aside class="admin-sidebar">
 
-    <!-- main content -->
-    <div class="col-md-9 col-lg-10 p-4">
-      <nav class="navbar navbar-expand-lg navbar-light bg-light mx-1 rounded-pill shadow-sm">
-            <div class="container">
-              <a class="portal-title navbar-brand fw-bold text-white fs-4"><i class="bi bi-briefcase-fill me-1"></i> Drives</a>
+        <div class="admin-brand">
+            <div class="admin-brand-icon">
+                <i class="bi bi-shield-lock-fill"></i>
             </div>
-          </nav>
 
-        <!--This is the search bar-->  
-        <div class="card-body my-4 ">
-          <form method="GET" action="/all/drives"
-                class="d-flex flex-wrap gap-3 align-items-center">
+            <span>Admin Panel</span>
+        </div>
 
-            <!-- input -->
-            <input
-              type="text"
-              name="search"
-              class="glass-input"
-              placeholder="Search drive by name"
-              style="max-width: 300px;"
-            >
+        <div class="sidebar-label">MENU</div>
 
-            <!-- dropdown -->
-            <select name="status" class="glass-select" style="max-width: 200px;">
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-              <option value="pending">Pending</option>
-            </select>
+        <nav class="admin-nav">
 
-            <!-- submit -->
-            <button type="submit" class="btn btn-success">
-              Search
-            </button>
+            <a href="/admin/dashboard" class="admin-nav-link">
+                <i class="bi bi-grid-1x2"></i>
+                <span>Dashboard</span>
+            </a>
 
-          </form>
-      </div>
+            <a href="/all/companies" class="admin-nav-link">
+                <i class="bi bi-buildings"></i>
+                <span>Companies</span>
+            </a>
 
-<div class="row mt-4">
+            <a href="/all/drives" class="admin-nav-link active">
+                <i class="bi bi-briefcase"></i>
+                <span>Placement Drives</span>
+            </a>
 
-  <!-- LEFT: BOTH CHARTS -->
-  <div class="col-md-5">
+            <a href="/all/applications" class="admin-nav-link">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Applications</span>
+            </a>
 
-    <!-- PIE CHART -->
-    <div class="card p-3 mb-3">
-      <h6 class="fw-bold text-center">Drive Status</h6>
-      <img src="/admin/chart/drives"
-           style="width: 100%; height: auto;">
-    </div>
+            <a href="/all/students" class="admin-nav-link">
+                <i class="bi bi-mortarboard"></i>
+                <span>Students</span>
+            </a>
 
-    <!-- BAR CHART -->
-    <div class="card p-3">
-      <h6 class="fw-bold text-center">Salary Distribution</h6>
-      <img src="/admin/chart/salary"
-           style="width: 100%; height: auto;">
-    </div>
+        </nav>
 
-  </div>
+        <div class="sidebar-bottom">
+            <a href="/logout" class="admin-nav-link">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Logout</span>
+            </a>
+        </div>
 
-  <!-- RIGHT: APPLICATIONS -->
-  <div class="col-md-7">
+    </aside>
 
-    <div class="card">
 
-      <div class="card-header fw-bold">
-        Drives
-      </div>
+    <!-- MAIN CONTENT -->
 
-      <div class="list-group list-group-flush"
-           style="overflow-y: auto;">
+    <main class="admin-main">
 
-        {% if drives %}
-          {% for drive in drives %}
+        <div class="admin-page">
 
-          <div class="list-group-item p-3 rounded-3">
+            <!-- PAGE HEADER -->
 
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="page-header">
 
-              <div>
-                <div class="fw-bold">
-                  <i class="bi bi-rocket-takeoff me-1"></i> {{ drive.job_title }}
+                <div class="page-eyebrow">
+                    DRIVE MANAGEMENT
                 </div>
 
-                <div class="text-muted small mt-1">
-                  <i class="bi bi-buildings me-1"></i> {{ drive.company.company_name }} |
-                  <i class="bi bi-wallet2 me-1"></i>{{ drive.salary }}
-                </div>
-              </div>
+                <h1>Placement Drives</h1>
 
-              <div>
-                {% if drive.status == "approved" %}
-                  <span class="badge rounded-pill border border-success text-success px-3 py-2">Approved</span>
-                {% elif drive.status == "rejected" %}
-                  <span class="badge rounded-pill border border-danger text-danger px-3 py-2">Rejected</span>
+                <p>
+                    Monitor placement opportunities, review drive statuses
+                    and analyze salary distribution.
+                </p>
+
+            </div>
+
+
+            <!-- FILTERS -->
+
+            <div class="filter-card">
+
+                <form method="GET"
+                      action="/all/drives"
+                      class="filter-form">
+
+                    <div class="search-field">
+
+                        <i class="bi bi-search"></i>
+
+                        <input
+                            type="text"
+                            name="search"
+                            class="filter-input"
+                            placeholder="Search drive by name"
+                            value="{{ search or '' }}"
+                        >
+
+                    </div>
+
+                    <select name="status" class="filter-select">
+
+                        <option value="approved"
+                            {% if status == 'approved' %}selected{% endif %}>
+                            Approved
+                        </option>
+
+                        <option value="rejected"
+                            {% if status == 'rejected' %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                        <option value="pending"
+                            {% if status == 'pending' %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="search-button">
+
+                        <i class="bi bi-search me-1"></i>
+
+                        Search
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- ANALYTICS -->
+
+            <div class="analytics-grid">
+
+                <!-- DRIVE STATUS -->
+
+                <div class="analytics-card">
+
+                    <div class="analytics-header">
+
+                        <div>
+
+                            <h2>Drive Status</h2>
+
+                            <p>Approval status of active drives</p>
+
+                        </div>
+
+                        <div class="analytics-icon">
+                            <i class="bi bi-pie-chart"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="chart-container">
+
+                        <canvas id="driveChart"></canvas>
+
+                    </div>
+
+                    <div id="driveChartError" class="chart-error" hidden>
+                        Unable to load drive statistics.
+                    </div>
+
+                </div>
+
+
+                <!-- SALARY DISTRIBUTION -->
+
+                <div class="analytics-card">
+
+                    <div class="analytics-header">
+
+                        <div>
+
+                            <h2>Salary Distribution</h2>
+
+                            <p>Salary ranges across approved drives</p>
+
+                        </div>
+
+                        <div class="analytics-icon">
+                            <i class="bi bi-bar-chart"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="chart-container">
+
+                        <canvas id="salaryChart"></canvas>
+
+                    </div>
+
+                    <div id="salaryChartError" class="chart-error" hidden>
+                        Unable to load salary statistics.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- DRIVES HEADING -->
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>All Drives</h2>
+
+                    <p>
+                        Explore placement opportunities and review their details.
+                    </p>
+
+                </div>
+
+                {% if drives %}
+
+                    <span class="drives-count">
+                        {{ drives | length }} Drives
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- DRIVE CARDS -->
+
+            <div class="drives-grid">
+
+                {% if drives %}
+
+                    {% for drive in drives %}
+
+                        <div class="drive-card">
+
+                            <!-- JOB TITLE -->
+
+                            <div class="drive-card-top">
+
+                                <div class="drive-icon">
+
+                                    <i class="bi bi-briefcase"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <div class="drive-title">
+
+                                        {{ drive.job_title }}
+
+                                    </div>
+
+                                    <div class="company-name">
+
+                                        <i class="bi bi-buildings me-1"></i>
+
+                                        {{ drive.company.company_name }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- DRIVE INFORMATION -->
+
+                            <div class="drive-information">
+
+                                <!-- SALARY -->
+
+                                <div class="information-item">
+
+                                    <i class="bi bi-wallet2"></i>
+
+                                    <div>
+
+                                        <div class="information-label">
+                                            Salary
+                                        </div>
+
+                                        <div class="information-value">
+                                            {{ drive.salary }}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- DEADLINE -->
+
+                                <div class="information-item">
+
+                                    <i class="bi bi-calendar-event"></i>
+
+                                    <div>
+
+                                        <div class="information-label">
+                                            Deadline
+                                        </div>
+
+                                        <div class="information-value">
+                                            {{ drive.application_deadline }}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- FOOTER -->
+
+                            <div class="drive-footer">
+
+                                <div class="drive-status">
+
+                                    {% if drive.status == "approved" %}
+
+                                        <span class="status-badge status-approved">
+                                            Approved
+                                        </span>
+
+                                    {% elif drive.status == "rejected" %}
+
+                                        <span class="status-badge status-rejected">
+                                            Rejected
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-pending">
+                                            Pending
+                                        </span>
+
+                                    {% endif %}
+
+
+                                    {% if not drive.is_active %}
+
+                                        <span class="status-badge status-closed">
+                                            Closed by Company
+                                        </span>
+
+                                    {% elif drive.application_deadline < current_date %}
+
+                                        <span class="status-badge status-closed">
+                                            Closed
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <a href="/admin/drive/{{ drive.drive_id }}?next={{ request.full_path | urlencode }}"
+                                   class="details-button">
+
+                                    View Details
+
+                                    <i class="bi bi-arrow-up-right"></i>
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
                 {% else %}
-                  <span class="badge rounded-pill border border-warning text-warning px-3 py-2">Pending</span>
-                {% endif %}
-                {% if not drive.is_active %}
 
-                  <span class="badge rounded-pill border border-secondary text-secondary px-3 py-2">
-                    Closed by Company
-                  </span>
+                    <div class="empty-state">
 
-                {% elif drive.application_deadline < current_date %}
+                        <i class="bi bi-briefcase"></i>
 
-                  <span class="badge rounded-pill border border-dark text-dark px-3 py-2">
-                    Closed
-                  </span>
+                        No drives found.
+
+                    </div>
 
                 {% endif %}
-                <a href="/admin/drive/{{ drive.drive_id }}?next={{request.full_path}}"
-                class="btn btn-dark rounded-pill px-3">
-                View Details<i class="bi bi-box-arrow-up-right ms-1"></i>
-                </a>
-              </div>
+
             </div>
 
-          </div>
+        </div>
 
-          {% endfor %}
-        {% else %}
-          <div class="list-group-item text-center text-muted">
-            No applications found
-          </div>
-        {% endif %}
-
-      </div>
-
-    </div>
-
-  </div>
+    </main>
 
 </div>
+
+
+<!-- INTERACTIVE CHARTS -->
+
+<script>
+
+    const chartColors = {
+        approved: "#168a7b",
+        pending: "#e5ad55",
+        rejected: "#dc707b"
+    };
+
+
+    // DRIVE STATUS DOUGHNUT CHART
+
+    async function loadDriveChart() {
+
+        try {
+
+            const response = await fetch("/admin/chart/drives");
+
+            if (!response.ok) {
+                throw new Error("Chart request failed");
+            }
+
+            const data = await response.json();
+
+            const colors = data.labels.map(
+                label => chartColors[label.toLowerCase()]
+            );
+
+            new Chart(document.getElementById("driveChart"), {
+
+                type: "doughnut",
+
+                data: {
+                    labels: data.labels,
+
+                    datasets: [{
+                        data: data.values,
+                        backgroundColor: colors,
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+
+                options: {
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "72%",
+
+                    plugins: {
+
+                        legend: {
+                            position: "right",
+
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: "circle",
+                                boxWidth: 8,
+                                padding: 18,
+                                color: "#78898d"
+                            }
+                        },
+
+                        tooltip: {
+                            backgroundColor: "#183c43",
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+
+        } catch (error) {
+
+            document.getElementById("driveChart").hidden = true;
+
+            document.getElementById("driveChartError").hidden = false;
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    // SALARY DISTRIBUTION HORIZONTAL BAR CHART
+
+    async function loadSalaryChart() {
+
+        try {
+
+            const response = await fetch("/admin/chart/salary");
+
+            if (!response.ok) {
+                throw new Error("Chart request failed");
+            }
+
+            const data = await response.json();
+
+            new Chart(document.getElementById("salaryChart"), {
+
+                type: "bar",
+
+                data: {
+                    labels: data.labels,
+
+                    datasets: [{
+                        label: "Number of Drives",
+                        data: data.values,
+
+                        backgroundColor: [
+                            "#b8e3dc",
+                            "#8dd2c5",
+                            "#53b6a4",
+                            "#168a7b"
+                        ],
+
+                        borderRadius: 6,
+                        barThickness: 22
+                    }]
+                },
+
+                options: {
+
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            backgroundColor: "#183c43",
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                stepSize: 1,
+                                color: "#78898d"
+                            },
+
+                            grid: {
+                                color: "#eef2f3"
+                            },
+
+                            border: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+
+                            ticks: {
+                                color: "#78898d"
+                            },
+
+                            grid: {
+                                display: false
+                            },
+
+                            border: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+        } catch (error) {
+
+            document.getElementById("salaryChart").hidden = true;
+
+            document.getElementById("salaryChartError").hidden = false;
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    loadDriveChart();
+
+    loadSalaryChart();
+
+</script>
+
 </body>
 </html>

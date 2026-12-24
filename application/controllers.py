@@ -1208,7 +1208,6 @@ def drive_chart():
     statuses = ["approved", "pending", "rejected"]
 
     values = []
-    labels = []
 
     for status in statuses:
         count = PlacementDrive.query.filter(
@@ -1217,30 +1216,17 @@ def drive_chart():
             PlacementDrive.application_deadline >= today
         ).count()
 
-        if count > 0:
-            values.append(count)
-            labels.append(status.capitalize())
+        values.append(count)
 
-    plt.figure(figsize=(6,6))
-
-    if values:
-        plt.pie(values, labels=labels, autopct='%1.1f%%',
-                colors=['green', 'orange', 'red'])
-    else:
-        plt.text(0.5, 0.5, "No Data", ha='center')
-
-    plt.title("Drive Status Distribution")
-
-    img = io.BytesIO()
-    plt.savefig(img, format='png')
-    img.seek(0)
-    plt.close()
-
-    return send_file(img, mimetype='image/png')
+    return jsonify({
+        "labels": [status.capitalize() for status in statuses],
+        "values": values
+    })
 
 @app.route("/admin/chart/salary")
 @login_required
 def salary_chart():
+
     if current_user.role != "admin":
         return "Unauthorized", 403
 
@@ -1261,37 +1247,30 @@ def salary_chart():
     }
 
     for drive in drives:
+
         try:
+
             salary = float(drive.salary.split()[0])
 
             if salary < 5:
                 ranges["<5"] += 1
+
             elif salary < 10:
                 ranges["5-10"] += 1
+
             elif salary < 20:
                 ranges["10-20"] += 1
+
             else:
                 ranges["20+"] += 1
 
-        except:
+        except (ValueError, AttributeError, IndexError):
             continue
 
-    labels = list(ranges.keys())
-    values = list(ranges.values())
-
-    plt.figure(figsize=(6,4))
-
-    plt.bar(labels, values)
-    plt.title("Salary Distribution (Approved Drives)")
-    plt.xlabel("Salary Range")
-    plt.ylabel("Number of Drives")
-
-    img = io.BytesIO()
-    plt.savefig(img, format='png')
-    img.seek(0)
-    plt.close()
-
-    return send_file(img, mimetype='image/png')
+    return jsonify({
+        "labels": list(ranges.keys()),
+        "values": list(ranges.values())
+    })
     
 
 # ------------Api's first student Api's-------------
